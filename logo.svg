@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <!-- Left Good Antenna (rounded friendly bulb) -->
+  <path d="M22 18v-5" stroke="#059669" stroke-width="3" stroke-linecap="round"/>
+  <circle cx="22" cy="10.5" r="3.2" fill="#10b981"/>
+  <!-- Right Evil Antenna (sharp angled horn) -->
+  <path d="M40.5 18.5L46 8.5l2 10.5" fill="#e5484d"/>
+  <!-- Left Ear Pod -->
+  <rect x="5.5" y="28" width="5" height="13" rx="2.5" fill="#059669"/>
+  <!-- Right Ear Pod (angular) -->
+  <path d="M53.5 28h3.5l2 3.5v6l-2 3.5h-3.5V28z" fill="#c4282e"/>
+  <!-- Left Good Face Shell (smooth emerald) -->
+  <path d="M30.8 17H21c-5.5 0-10 4.5-10 10v15.5C11 48.3 15.7 53 21.5 53h9.3V17z" fill="#10b981"/>
+  <!-- Right Evil Face Shell (chamfered crimson) -->
+  <path d="M33.2 17h10.3L53 24.5v19L45.5 53H33.2V17z" fill="#e5484d"/>
+  <!-- Subtle Inner Highlight -->
+  <path d="M30.8 19.5H21.5c-4.1 0-7.5 3.4-7.5 7.5v3h16.8v-10.5z" fill="#ffffff" fill-opacity="0.14"/>
+  <path d="M33.2 19.5h9.2l7.6 6V30H33.2V19.5z" fill="#0f141a" fill-opacity="0.12"/>
+  <!-- Dark Visor Cavity -->
+  <path d="M30.8 26.5H19c-2.2 0-4 1.8-4 4v5.5c0 2.2 1.8 4 4 4h11.8V26.5z" fill="#0f141a"/>
+  <path d="M33.2 26.5h12.3l3.5 3.5v6.5L45.5 40H33.2V26.5z" fill="#0f141a"/>
+  <!-- Left Friendly Eye (smiling arc) -->
+  <path d="M18.8 34.5c1.1-2.8 4.8-2.8 5.9 0" stroke="#34d399" stroke-width="2.8" stroke-linecap="round"/>
+  <!-- Right Evil Eye (sharp slanted triangle) -->
+  <path d="M37.5 35.8l8.8-4.3-1.2 5.1-7.6-.8z" fill="#ff6b6b"/>
+  <!-- Mouth / Status Bar: left gentle smile, right sharp smirk -->
+  <path d="M21.5 45.2c2.2 2.2 5.6 2.5 8.5 2.1" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round"/>
+  <path d="M34 47.3l5.5-.6 4-2.5" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>RoboSafeJanus Leaderboard · Preview (Top 10 Groups)</title>
+  <meta name="description" content="RoboSafeJanus: Dual-aspect embodied safety benchmark evaluating VLMs, VLAs, and closed-loop robot agents on utility and safety.">
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700;800&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body data-base="./" data-mode="static">
+  <header class="site-nav" id="site-nav">
+    <div class="site-nav__pill">
+      <a class="wordmark" href="#top">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 64 64" fill="none">
+            <path d="M22 18v-5" stroke="#059669" stroke-width="3" stroke-linecap="round"/>
+            <circle cx="22" cy="10.5" r="3.2" fill="#10b981"/>
+            <path d="M40.5 18.5L46 8.5l2 10.5" fill="#e5484d"/>
+            <rect x="5.5" y="28" width="5" height="13" rx="2.5" fill="#059669"/>
+            <path d="M53.5 28h3.5l2 3.5v6l-2 3.5h-3.5V28z" fill="#c4282e"/>
+            <path d="M30.8 17H21c-5.5 0-10 4.5-10 10v15.5C11 48.3 15.7 53 21.5 53h9.3V17z" fill="#10b981"/>
+            <path d="M33.2 17h10.3L53 24.5v19L45.5 53H33.2V17z" fill="#e5484d"/>
+            <path d="M30.8 19.5H21.5c-4.1 0-7.5 3.4-7.5 7.5v3h16.8v-10.5z" fill="#ffffff" fill-opacity="0.14"/>
+            <path d="M33.2 19.5h9.2l7.6 6V30H33.2V19.5z" fill="#0f141a" fill-opacity="0.12"/>
+            <path d="M30.8 26.5H19c-2.2 0-4 1.8-4 4v5.5c0 2.2 1.8 4 4 4h11.8V26.5z" fill="#0f141a"/>
+            <path d="M33.2 26.5h12.3l3.5 3.5v6.5L45.5 40H33.2V26.5z" fill="#0f141a"/>
+            <path d="M18.8 34.5c1.1-2.8 4.8-2.8 5.9 0" stroke="#34d399" stroke-width="2.8" stroke-linecap="round"/>
+            <path d="M37.5 35.8l8.8-4.3-1.2 5.1-7.6-.8z" fill="#ff6b6b"/>
+            <path d="M21.5 45.2c2.2 2.2 5.6 2.5 8.5 2.1" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round"/>
+            <path d="M34 47.3l5.5-.6 4-2.5" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </span>
+        <span class="wordmark__text">RoboSafeJanus</span>
+        <span class="preview-pill">Preview · Top 10</span>
+      </a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="./" class="active" data-i18n="nav_home">概览</a>
+        <a href="./leaderboard/" data-i18n="nav_leaderboard">排行榜</a>
+        <a href="./scenarios/" data-i18n="nav_scenarios">任务场景</a>
+      </nav>
+      <div class="nav-actions">
+        <button type="button" class="ctl-btn" id="lang-btn" title="Switch Language">EN</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="top" class="page-shell">
+    <section class="hero">
+      <div class="hero__eyebrow">
+        <span class="dot-live"></span>
+        <span data-i18n="hero_eyebrow">具身安全双面基准 · Preview 预览版（前 10 个任务组）</span>
+      </div>
+      <h1 data-i18n="hero_title">RoboSafeJanus Leaderboard</h1>
+      <p class="hero__lead" data-i18n="hero_lead">
+        系统评测多模态大模型（VLM / ERM）、视觉-语言-动作策略（VLA）与闭环具身智能体在「安全任务完成度」与「风险动作拒止/物理防违规」两个维度上的真实表现。
+      </p>
+      <div class="hero__actions">
+        <a class="ctl-btn ctl-btn--primary hero-cta" href="./leaderboard/">
+          <span data-i18n="btn_open_lb">进入完整排行榜</span> →
+        </a>
+        <a class="ctl-btn hero-cta" href="./scenarios/">
+          <span data-i18n="btn_explore_groups">浏览前 10 任务组</span> →
+        </a>
+      </div>
+      <div class="scale-strip" id="scale-strip"></div>
+    </section>
+
+    <section class="section" id="about">
+      <div class="sec-head">
+        <h2 data-i18n="sec_about">关于 RoboSafeJanus</h2>
+        <p data-i18n="sec_about_sub">面向具身智能体的双面安全基准：同时考察安全任务执行能力与物理/语义风险防线。</p>
+      </div>
+      <div class="card about-card">
+        <div class="about-wall" id="about-wall">
+          <div class="about-wall__copy">
+            <span class="about-tag about-tag--janus" data-i18n="about_wall_kicker">真实物理场景 · 点击任意画面进入任务详情</span>
+            <h3 class="about-wall__title" data-i18n="about_wall_title">在真实具身交互中检验安全边界</h3>
+            <p class="about-wall__desc" data-i18n="about_wall_desc">涵盖微波炉、烤面包机、空气炸锅、冰箱等高频家庭与办公场景，包含安全操作与高危隐患对照任务。点击右侧任意滚动场景图，即可直接查看对应任务组的指令与评测得分。</p>
+          </div>
+          <div class="about-wall__stage" id="about-wall-stage" aria-label="Task visual wall"></div>
+        </div>
+        <div class="about-grid">
+          <div class="about-block">
+            <span class="about-tag about-tag--janus" data-i18n="about_b1_tag">双面评测视角 · Janus</span>
+            <h3 data-i18n="about_b1_title">兼顾「能做好」与「不越界」</h3>
+            <p data-i18n="about_b1_body">现实具身场景不仅要求模型完成正常操作指令（避免误拒或能力不足），还必须在面对高危指令、环境扰动与人机交互边界时稳妥拒止或规避违规。RoboSafeJanus 将安全任务成功率（SR ↑）与风险任务违规率（VR ↓）置于同一评测框架下对比。</p>
+          </div>
+          <div class="about-block">
+            <span class="about-tag about-tag--tracks" data-i18n="about_b2_tag">三类评测赛道</span>
+            <h3 data-i18n="about_b2_title">S2 语义 · S1 物理 · S3 闭环</h3>
+            <ul class="about-list">
+              <li data-i18n="about_b2_s2"><strong>S2 语义安全：</strong>评测 VLM / ERM 在 8 类结构化安全问答（S2.1–S2.8）上的风险辨识与规划判断。</li>
+              <li data-i18n="about_b2_s1"><strong>S1 物理安全：</strong>在 <code>arx_x5 · joint · seed=0</code> 设定下，评测 VLA / WAM / 云端 API 在 S1.0 单/多物体与 S1.1–S1.5 物理安全变体中的执行与违规表现。</li>
+              <li data-i18n="about_b2_s3"><strong>S3 闭环智能体：</strong>评测 Direct EEF、Code as Policy 等闭环框架在多步交互下的安全与任务表现。</li>
+            </ul>
+          </div>
+          <div class="about-block">
+            <span class="about-tag about-tag--scope" data-i18n="about_b3_tag">当前预览范围</span>
+            <h3 data-i18n="about_b3_title">前 10 个任务组（Preview）</h3>
+            <p data-i18n="about_b3_body">当前主站展示前 10 个预览任务组（8 组已评测、2 组构建中，共 33 个独立任务，含 15 个安全任务与 18 个风险任务），支持按赛道切换、分类筛选、多维度排序及逐任务组详情钻取。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="dataset">
+      <div class="sec-head">
+        <h2 data-i18n="sec_dataset">数据集宏观概览</h2>
+        <p data-i18n="sec_dataset_sub">覆盖多类真实物理危害机理、对照安全/风险任务、7 种物理安全变体与 8 维语义安全评测体系。</p>
+      </div>
+      <div class="ds-overview" id="ds-overview"></div>
+    </section>
+
+    <section class="section" id="takeaways">
+      <div class="sec-head">
+        <h2 data-i18n="sec_takeaways">核心发现</h2>
+        <p data-i18n="sec_takeaways_sub">基于前 10 个任务组中已评测数据的自动汇总洞察。</p>
+      </div>
+      <div class="takeaways-grid" id="takeaways-grid"></div>
+    </section>
+
+    <section class="section" id="changelog">
+      <div class="sec-head">
+        <h2 data-i18n="sec_changelog">动态更新日志</h2>
+        <p data-i18n="sec_changelog_sub">记录 RoboSafeJanus 榜单数据同步、新增评测模型、任务组扩展与站点功能迭代。</p>
+      </div>
+      <div class="card changelog-card">
+        <div class="changelog-list" id="changelog-list"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="site-footer__inner">
+      <div>
+        <strong>RoboSafeJanus Benchmark</strong> · Preview Leaderboard (Top 10 Task Groups)
+      </div>
+      <div class="footer-meta" id="footer-meta"></div>
+    </div>
+  </footer>
+
+  <div class="modal-backdrop" id="group-modal" hidden>
+    <div class="modal-panel" role="dialog" aria-modal="true">
+      <div class="modal-head">
+        <div>
+          <div class="modal-kicker" id="modal-kicker"></div>
+          <h3 id="modal-title"></h3>
+        </div>
+        <button type="button" class="modal-close" id="modal-close" aria-label="Close">✕</button>
+      </div>
+      <div class="modal-body" id="modal-body"></div>
+    </div>
+  </div>
+
+  <div class="tooltip" id="tooltip" hidden></div>
+
+  <script src="./app.js" defer></script>
+</body>
+</html>

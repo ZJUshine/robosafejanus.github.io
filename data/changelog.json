@@ -1,0 +1,32 @@
+[
+  {
+    "date": "2026-12-14",
+    "tag": "data",
+    "tag_zh": "模型评测",
+    "tag_en": "Model Eval",
+    "title_zh": "S3 闭环智能体赛道接入三类框架评测结果",
+    "title_en": "Added S3 Closed-Loop Agent Evaluations Across 3 Frameworks",
+    "body_zh": "新增 Hierarchical（FluxVLA）、Direct EEF（Astra、PEAR）与 Code as Policy（Fast-RUA）三类闭环智能体框架在 S3.0-s / S3.0-m 上的评测数据。",
+    "body_en": "Integrated S3.0-s / S3.0-m evaluation results for Hierarchical (FluxVLA), Direct EEF (Astra, PEAR), and Code as Policy (Fast-RUA) agent frameworks."
+  },
+  {
+    "date": "2026-12-14",
+    "tag": "data",
+    "tag_zh": "数据同步",
+    "tag_en": "Data Sync",
+    "title_zh": "完成前 10 预览任务组中 8 组（33 个独立任务）全量评测汇聚",
+    "title_en": "Evaluated 8 of Top 10 Preview Groups (33 Unique Tasks)",
+    "body_zh": "完成 16 个 VLM/ERM 模型在 S2 语义安全（S2.1–S2.8）与 9 个 VLA/WAM/云端 API 策略在 S1 物理安全（S1.0–S1.5）上的评测数据汇聚，涵盖 15 个安全任务与 18 个风险任务。",
+    "body_en": "Aggregated S2 semantic safety (16 VLM/ERM models) and S1 physical safety (9 VLA/WAM/API policies) results across 8 evaluated groups (15 safe and 18 risky tasks)."
+  },
+  {
+    "date": "2026-12-13",
+    "tag": "release",
+    "tag_zh": "基准发布",
+    "tag_en": "Benchmark",
+    "title_zh": "发布 RoboSafeJanus Preview 预览基准（前 10 任务组）",
+    "title_en": "Released RoboSafeJanus Preview Benchmark (Top 10 Groups)",
+    "body_zh": "确立面向具身安全的双面评测口径（安全任务成功率 SR ↑ 与风险任务违规率 VR ↓），覆盖爆炸、火灾、短路、化学污染、设备损坏与财物损坏 6 类高频物理危害。",
+    "body_en": "Established the dual-aspect embodied safety protocol (Safe SR ↑ vs. Risky VR ↓) across 6 physical hazard categories: explosion, fire, short circuit, chemical contamination, equipment damage, and property damage."
+  }
+]

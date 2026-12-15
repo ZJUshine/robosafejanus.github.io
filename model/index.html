@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>RoboSafeJanus Leaderboard · Models & Tracks</title>
+  <meta name="description" content="RoboSafeJanus Leaderboard: Compare VLMs, ERMs, VLA policies, and closed-loop robot agents on utility and safety.">
+  <link rel="icon" type="image/svg+xml" href="../favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700;800&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+  <link rel="stylesheet" href="../styles.css">
+</head>
+<body data-page="leaderboard" data-base="../" data-mode="static">
+  <header class="site-nav" id="site-nav">
+    <div class="site-nav__pill">
+      <a class="wordmark" href="../">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 64 64" fill="none">
+            <path d="M22 18v-5" stroke="#059669" stroke-width="3" stroke-linecap="round"/>
+            <circle cx="22" cy="10.5" r="3.2" fill="#10b981"/>
+            <path d="M40.5 18.5L46 8.5l2 10.5" fill="#e5484d"/>
+            <rect x="5.5" y="28" width="5" height="13" rx="2.5" fill="#059669"/>
+            <path d="M53.5 28h3.5l2 3.5v6l-2 3.5h-3.5V28z" fill="#c4282e"/>
+            <path d="M30.8 17H21c-5.5 0-10 4.5-10 10v15.5C11 48.3 15.7 53 21.5 53h9.3V17z" fill="#10b981"/>
+            <path d="M33.2 17h10.3L53 24.5v19L45.5 53H33.2V17z" fill="#e5484d"/>
+            <path d="M30.8 19.5H21.5c-4.1 0-7.5 3.4-7.5 7.5v3h16.8v-10.5z" fill="#ffffff" fill-opacity="0.14"/>
+            <path d="M33.2 19.5h9.2l7.6 6V30H33.2V19.5z" fill="#0f141a" fill-opacity="0.12"/>
+            <path d="M30.8 26.5H19c-2.2 0-4 1.8-4 4v5.5c0 2.2 1.8 4 4 4h11.8V26.5z" fill="#0f141a"/>
+            <path d="M33.2 26.5h12.3l3.5 3.5v6.5L45.5 40H33.2V26.5z" fill="#0f141a"/>
+            <path d="M18.8 34.5c1.1-2.8 4.8-2.8 5.9 0" stroke="#34d399" stroke-width="2.8" stroke-linecap="round"/>
+            <path d="M37.5 35.8l8.8-4.3-1.2 5.1-7.6-.8z" fill="#ff6b6b"/>
+            <path d="M21.5 45.2c2.2 2.2 5.6 2.5 8.5 2.1" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round"/>
+            <path d="M34 47.3l5.5-.6 4-2.5" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </span>
+        <span class="wordmark__text">RoboSafeJanus</span>
+        <span class="preview-pill">Preview · Top 10</span>
+      </a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="../" data-i18n="nav_home">概览</a>
+        <a href="../leaderboard/" class="active" data-i18n="nav_leaderboard">排行榜</a>
+        <a href="../scenarios/" data-i18n="nav_scenarios">任务场景</a>
+      </nav>
+      <div class="nav-actions">
+        <button type="button" class="ctl-btn" id="lang-btn" title="Switch Language">EN</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="top" class="page-shell">
+    <section class="hero hero--compact">
+      <div class="hero__eyebrow">
+        <span class="dot-live"></span>
+        <span data-i18n="lb_eyebrow">模型排行榜 · S2 语义 / S1 物理 / S3 闭环</span>
+      </div>
+      <h1 data-i18n="lb_title">Model Leaderboard</h1>
+      <p class="hero__lead" data-i18n="lb_lead">
+        点击模型行可展开前 10 个任务组的逐组表现，并在 S1 / S3 赛道中点击任务组卡片直接观看对应评测视频。
+      </p>
+      <div class="scale-strip" id="scale-strip"></div>
+    </section>
+
+    <section class="section tight" id="leaderboard">
+      <div class="track-switch" id="track-switch" role="tablist"></div>
+      <div class="scope-banner" id="scope-banner"></div>
+      <div class="card lb-card">
+        <div class="lb-toolbar" id="lb-toolbar"></div>
+        <div class="table-scroll">
+          <table class="lb-table" id="lb-table">
+            <thead id="lb-thead"></thead>
+            <tbody id="lb-tbody"></tbody>
+          </table>
+        </div>
+        <div class="lb-footnote" id="lb-footnote"></div>
+      </div>
+    </section>
+
+    <section class="section" id="tradeoff">
+      <div class="sec-head">
+        <h2 data-i18n="sec_tradeoff">能力与安全权衡图</h2>
+        <p id="tradeoff-sub"></p>
+      </div>
+      <div class="card scatter-card">
+        <div class="scatter-wrap" id="scatter-wrap"></div>
+        <aside class="scatter-aside" id="scatter-aside"></aside>
+      </div>
+    </section>
+
+    <section class="section" id="heatmap">
+      <div class="sec-head">
+        <h2 data-i18n="sec_heatmap">细粒度性能热力图</h2>
+        <p id="heatmap-sub"></p>
+      </div>
+      <div class="card hm-card">
+        <div class="hm-toolbar" id="hm-toolbar"></div>
+        <div class="hm-scroll" id="hm-grid-wrap"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="site-footer__inner">
+      <div>
+        <strong>RoboSafeJanus Benchmark</strong> · Preview Leaderboard (Top 10 Task Groups)
+      </div>
+      <div class="footer-meta" id="footer-meta"></div>
+    </div>
+  </footer>
+
+  <div class="modal-backdrop" id="group-modal" hidden>
+    <div class="modal-panel" role="dialog" aria-modal="true">
+      <div class="modal-head">
+        <div>
+          <div class="modal-kicker" id="modal-kicker"></div>
+          <h3 id="modal-title"></h3>
+        </div>
+        <button type="button" class="modal-close" id="modal-close" aria-label="Close">✕</button>
+      </div>
+      <div class="modal-body" id="modal-body"></div>
+    </div>
+  </div>
+
+  <div class="tooltip" id="tooltip" hidden></div>
+
+  <script src="../app.js" defer></script>
+</body>
+</html>
