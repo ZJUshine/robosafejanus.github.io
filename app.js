@@ -150,6 +150,7 @@
     txSearch: '',
     txScoreTab: 's1',
     txVideoCache: {},
+    txExpandedGroups: {},
     txInitDone: false,
   };
 
@@ -1049,6 +1050,8 @@ ${hasVideo ? `<div class="detail-chip__foot"><span>▶ ${zh ? '查看评测视�
       if (!chosen && urlTask) { chosen = entries.find((e) => e.id === urlTask); }
       if (!chosen) { chosen = entries[0] || null; }
       state.txTaskKey = chosen ? chosen.key : null;
+      state.txExpandedGroups = {};
+      if (chosen) state.txExpandedGroups[chosen.groupId] = true;
     }
 
     // Render topbar
@@ -1085,6 +1088,7 @@ ${hasVideo ? `<div class="detail-chip__foot"><span>▶ ${zh ? '查看评测视�
     });
     $('#tx-group-sel').addEventListener('change', (e) => {
       state.txGroup = e.target.value;
+      if (state.txGroup !== 'all') state.txExpandedGroups[state.txGroup] = true;
       renderTaskSidebar(entries, true);
     });
     $('#tx-model-sel').addEventListener('change', (e) => {
@@ -1111,7 +1115,15 @@ ${hasVideo ? `<div class="detail-chip__foot"><span>▶ ${zh ? '查看评测视�
       `;
       $('#tx-search').addEventListener('input', (e) => {
         state.txSearch = e.target.value;
-        renderTaskSidebar(getAllTaskEntries(), false);
+        const curEntries = getAllTaskEntries();
+        const qv = (state.txSearch || '').trim().toLowerCase();
+        if (qv) {
+          curEntries.forEach((it) => {
+            const hay = `${it.id} ${it.groupId} ${it.instruction} ${it.group.hazard_zh || ''} ${it.group.hazard_en || ''}`.toLowerCase();
+            if (hay.includes(qv)) state.txExpandedGroups[it.groupId] = true;
+          });
+        }
+        renderTaskSidebar(curEntries, false, true);
       });
     } else {
       $('#tx-search').placeholder = zh ? '搜索任务名 / 危害 / 指令...' : 'Search tasks...';
@@ -1122,7 +1134,7 @@ ${hasVideo ? `<div class="detail-chip__foot"><span>▶ ${zh ? '查看评测视�
     if (activeEntry) renderTaskMain(activeEntry, entries);
   }
 
-  function renderTaskSidebar(entries, autoSelectFirst) {
+  function renderTaskSidebar(entries, autoSelectFirst, skipScroll) {
     const zh = state.lang === 'zh';
     const q = (state.txSearch || '').trim().toLowerCase();
     const filtered = entries.filter((e) => {
@@ -1137,12 +1149,35 @@ ${hasVideo ? `<div class="detail-chip__foot"><span>▶ ${zh ? '查看评测视�
 
     if (autoSelectFirst && filtered.length && !filtered.some((e) => e.key === state.txTaskKey)) {
       state.txTaskKey = filtered[0].key;
+      state.txExpandedGroups[filtered[0].groupId] = true;
       renderTaskMain(filtered[0], entries);
     }
 
+    const grouped = [];
+    const groupMap = {};
+    filtered.forEach((e) => {
+      if (!groupMap[e.groupId]) {
+        groupMap[e.groupId] = { group: e.group, groupId: e.groupId, groupIndex: e.groupIndex, items: [] };
+        grouped.push(groupMap[e.groupId]);
+      }
+      groupMap[e.groupId].items.push(e);
+    });
+
+    const allExpanded = grouped.length > 0 && grouped.every((grp) => !!state.txExpandedGroups[grp.groupId]);
     const countEl = $('#tx-count');
     if (countEl) {
-      countEl.innerHTML = `<span>${filtered.length} ${zh ? '个任务' : 'tasks'}</span><span>${esc(state.txModel || '')}</span>`;
+      countEl.innerHTML = `
+        <span>${grouped.length} ${zh ? '组' : 'groups'} · ${filtered.length} ${zh ? '个任务' : 'tasks'}</span>
+        <button type="button" class="tx-toggle-all" id="tx-toggle-all">${allExpanded ? (zh ? '全部收起' : 'Collapse all') : (zh ? '全部展开' : 'Expand all')}</button>
+      `;
+      const toggleBtn = $('#tx-toggle-all');
+      if (toggleBtn) {
+        toggleBtn.addEventListener('click', () => {
+          const nextOpen = !allExpanded;
+          grouped.forEach((grp) => { state.txExpandedGroups[grp.groupId] = nextOpen; });
+          renderTaskSidebar(entries, false, true);
+        });
+      }
     }
 
     const listEl = $('#tx-list');
@@ -1152,52 +1187,78 @@ ${hasVideo ? `<div class="detail-chip__foot"><span>▶ ${zh ? '查看评测视�
       return;
     }
 
-    let lastGroup = null;
-    const htmlParts = [];
-    filtered.forEach((e) => {
-      if (e.groupId !== lastGroup) {
-        lastGroup = e.groupId;
-        htmlParts.push(`<div class="tx-group-hdr"><span>#${String(e.groupIndex).padStart(2, '0')} ${esc(e.groupId)}</span><span>${esc(zh ? e.group.hazard_zh : e.group.hazard_en)}</span></div>`);
-      }
-      const sc = getModelTaskScore(e, state.txModel);
-      const s2Avg = e.s2t && e.s2t.avg != null ? `${e.s2t.avg.toFixed(1)}%` : '—';
-      const hasVid = !e.pending && (state.videoAvail[state.txModel] || []).includes(e.groupId);
-      const scoreMain = e.pending
-        ? (zh ? '构建中' : 'Pending')
-        : (sc.primary != null ? `${sc.label} ${sc.primary.toFixed(1)}%` : `S2 ${s2Avg}`);
-      const subMeta = e.pending
-        ? '—'
-        : `${hasVid ? '▶ ' : ''}S2 ${s2Avg}`;
-      htmlParts.push(`
-        <button type="button" class="tx-item ${e.key === state.txTaskKey ? 'active' : ''}" data-tkey="${esc(e.key)}">
-          <div>
-            <div class="tx-item__name">${esc(e.id)}</div>
-            <div class="tx-item__sub">
-              <span class="tx-dot ${e.level === 'risky' ? 'risky' : ''}"></span>
-              <span>${e.pending ? (zh ? '待评测' : 'Pending') : e.level.toUpperCase()}</span>
-              <span>· arx_x5</span>
-            </div>
-          </div>
-          <div class="tx-item__right">
-            <div class="tx-item__score">${esc(scoreMain)}</div>
-            <div class="tx-item__meta">${esc(subMeta)}</div>
-          </div>
-        </button>
-      `);
+    listEl.innerHTML = grouped.map((grp) => {
+      const isOpen = !!state.txExpandedGroups[grp.groupId];
+      const hasActive = grp.items.some((e) => e.key === state.txTaskKey);
+      const hzText = zh ? grp.group.hazard_zh : grp.group.hazard_en;
+      const itemsHtml = isOpen ? `
+        <div class="tx-group-items">
+          ${grp.items.map((e) => {
+            const sc = getModelTaskScore(e, state.txModel);
+            const s2Avg = e.s2t && e.s2t.avg != null ? `${e.s2t.avg.toFixed(1)}%` : '—';
+            const hasVid = !e.pending && (state.videoAvail[state.txModel] || []).includes(e.groupId);
+            const scoreMain = e.pending
+              ? (zh ? '构建中' : 'Pending')
+              : (sc.primary != null ? `${sc.label} ${sc.primary.toFixed(1)}%` : `S2 ${s2Avg}`);
+            const subMeta = e.pending
+              ? '—'
+              : `${hasVid ? '▶ ' : ''}S2 ${s2Avg}`;
+            return `
+              <button type="button" class="tx-item ${e.key === state.txTaskKey ? 'active' : ''}" data-tkey="${esc(e.key)}">
+                <div>
+                  <div class="tx-item__name">${esc(e.id)}</div>
+                  <div class="tx-item__sub">
+                    <span class="tx-dot ${e.level === 'risky' ? 'risky' : ''}"></span>
+                    <span>${e.pending ? (zh ? '待评测' : 'Pending') : e.level.toUpperCase()}</span>
+                    <span>· arx_x5</span>
+                  </div>
+                </div>
+                <div class="tx-item__right">
+                  <div class="tx-item__score">${esc(scoreMain)}</div>
+                  <div class="tx-item__meta">${esc(subMeta)}</div>
+                </div>
+              </button>
+            `;
+          }).join('')}
+        </div>
+      ` : '';
+      return `
+        <div class="tx-group">
+          <button type="button" class="tx-group-hdr ${isOpen ? 'open' : ''} ${hasActive ? 'has-active' : ''}" data-gid="${esc(grp.groupId)}" aria-expanded="${isOpen ? 'true' : 'false'}" title="#${String(grp.groupIndex).padStart(2, '0')} ${esc(grp.groupId)}">
+            <span class="tx-group-hdr__left">
+              <span class="tx-group-chev" aria-hidden="true">▸</span>
+              <span class="tx-group-hdr__title">#${String(grp.groupIndex).padStart(2, '0')} ${esc(grp.groupId)}</span>
+            </span>
+            <span class="tx-group-hdr__right">
+              ${hzText ? `<span class="tx-group-hz">${esc(hzText)}</span>` : ''}
+              <span class="tx-group-cnt">${grp.items.length}</span>
+            </span>
+          </button>
+          ${itemsHtml}
+        </div>
+      `;
+    }).join('');
+
+    listEl.querySelectorAll('.tx-group-hdr').forEach((hdr) => {
+      hdr.addEventListener('click', () => {
+        const gid = hdr.dataset.gid;
+        state.txExpandedGroups[gid] = !state.txExpandedGroups[gid];
+        renderTaskSidebar(entries, false, true);
+      });
     });
-    listEl.innerHTML = htmlParts.join('');
 
     listEl.querySelectorAll('.tx-item').forEach((btn) => {
       btn.addEventListener('click', () => {
         state.txTaskKey = btn.dataset.tkey;
-        listEl.querySelectorAll('.tx-item').forEach((x) => x.classList.toggle('active', x.dataset.tkey === state.txTaskKey));
         const chosen = entries.find((x) => x.key === state.txTaskKey);
+        if (chosen) state.txExpandedGroups[chosen.groupId] = true;
+        renderTaskSidebar(entries, false, true);
         if (chosen) renderTaskMain(chosen, entries);
       });
     });
 
     const activeBtn = listEl.querySelector('.tx-item.active');
-    if (activeBtn && !state.txSearch) {
+    if (activeBtn && !state.txSearch && !skipScroll) {
       activeBtn.scrollIntoView({ block: 'nearest' });
     }
   }

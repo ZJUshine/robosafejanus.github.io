@@ -1139,19 +1139,110 @@ button, input, select { font: inherit; color: inherit; }
   color: var(--ink-3);
   pointer-events: none;
 }
+.tx-group {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.tx-group + .tx-group {
+  margin-top: 4px;
+}
 .tx-group-hdr {
-  margin: 8px 4px 2px;
-  padding: 4px 8px;
-  font: 600 10.5px/1.2 var(--mono);
-  letter-spacing: 0.04em;
-  color: var(--ink-3);
-  text-transform: uppercase;
+  width: 100%;
+  padding: 8px 10px;
+  border-radius: 9px;
+  border: 1px solid var(--line);
+  background: #f8fafc;
+  font: 600 11px/1.25 var(--mono);
+  letter-spacing: 0.02em;
+  color: var(--ink-2);
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 6px;
+  gap: 8px;
+  cursor: pointer;
+  text-align: left;
+  transition: background 0.14s, border-color 0.14s, color 0.14s;
 }
-.tx-group-hdr:first-child { margin-top: 2px; }
+.tx-group-hdr:hover {
+  background: #f1f5f9;
+  border-color: var(--line-2);
+  color: var(--ink);
+}
+.tx-group-hdr.open {
+  background: #f1f5f9;
+  color: var(--ink);
+}
+.tx-group-hdr.has-active {
+  border-color: rgba(59, 111, 245, 0.35);
+  background: #f4f8ff;
+}
+.tx-group-hdr__left {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  flex: 1;
+}
+.tx-group-hdr__title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tx-group-chev {
+  display: inline-block;
+  width: 12px;
+  flex-shrink: 0;
+  font-size: 11px;
+  line-height: 1;
+  color: var(--ink-3);
+  transition: transform 0.16s ease;
+}
+.tx-group-hdr.open .tx-group-chev {
+  transform: rotate(90deg);
+  color: var(--ink);
+}
+.tx-group-hdr__right {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-shrink: 0;
+}
+.tx-group-hz {
+  font: 500 10.5px/1 var(--body);
+  color: var(--ink-3);
+}
+.tx-group-cnt {
+  padding: 2px 6px;
+  border-radius: 999px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  font: 600 10px/1 var(--mono);
+  color: var(--ink-3);
+}
+.tx-group-items {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 2px 0 4px 8px;
+  margin-left: 8px;
+  border-left: 1.5px solid var(--line);
+}
+.tx-toggle-all {
+  padding: 2px 7px;
+  border-radius: 6px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  font: 500 11px/1.2 var(--body);
+  color: var(--ink-2);
+  cursor: pointer;
+  transition: background 0.12s, color 0.12s, border-color 0.12s;
+}
+.tx-toggle-all:hover {
+  background: #f1f5f9;
+  border-color: var(--line-2);
+  color: var(--ink);
+}
 .tx-empty-card {
   padding: 24px;
   border-radius: var(--r);
