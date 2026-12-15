@@ -143,6 +143,14 @@
     scHazard: 'all',
     scSearch: '',
     scTargetHandled: false,
+    txTaskKey: null,
+    txModel: null,
+    txLevel: 'all',
+    txGroup: 'all',
+    txSearch: '',
+    txScoreTab: 's1',
+    txVideoCache: {},
+    txInitDone: false,
   };
 
   const $ = (sel) => document.querySelector(sel);
@@ -459,11 +467,15 @@ ${hasVideo ? `<div class="detail-chip__foot"><span>▶ ${zh ? '查看评测视�
       `;
     }).join('');
 
+    const rolloutHref = state.track !== 's2' ? `${assetUrl('scenarios/')}?model=${encodeURIComponent(row.model)}` : '';
     return `
       <tr class="detail-row">
         <td colspan="${colSpan}">
           <div class="detail-drawer">
-            <div class="detail-drawer__title">${esc(row.model)} · ${zh ? '前 10 个任务组逐组明细' : 'Per-Group Breakdown (Top 10 Preview Groups)'}</div>
+            <div class="detail-drawer__title">
+              <span>${esc(row.model)} · ${zh ? '前 10 个任务组逐组明细' : 'Per-Group Breakdown (Top 10 Preview Groups)'}</span>
+              ${rolloutHref ? `<a class="detail-drawer__link" href="${rolloutHref}">${zh ? '进入逐任务评测与视频页 →' : 'Inspect All Task Rollouts →'}</a>` : ''}
+            </div>
             <div class="detail-grid">${chips}</div>
           </div>
         </td>
@@ -898,6 +910,585 @@ ${hasVideo ? `<div class="detail-chip__foot"><span>▶ ${zh ? '查看评测视�
     `);
   }
 
+  function getAllTaskEntries() {
+    const groups = (state.data && state.data.groups) || [];
+    const s1Tasks = (state.data && state.data.s1 && state.data.s1.tasks) || {};
+    const s2Tasks = (state.data && state.data.s2 && state.data.s2.tasks) || {};
+    const s3Tasks = (state.data && state.data.s3 && state.data.s3.tasks) || {};
+    const thumbMap = {};
+    (state.thumbs || []).forEach((th) => {
+      thumbMap[`${th.group_id}::${th.task_id}`] = th.img;
+      if (!thumbMap[th.task_id]) thumbMap[th.task_id] = th.img;
+    });
+    const entries = [];
+    groups.forEach((g) => {
+      const tasks = g.tasks || [];
+      if (!tasks.length) {
+        entries.push({
+          key: `${g.id}::__pending__`,
+          id: g.id,
+          group: g,
+          groupId: g.id,
+          groupIndex: g.index,
+          level: 'pending',
+          shared: false,
+          pending: true,
+          instruction: g.core_risk_zh || '',
+          s1t: null,
+          s2t: null,
+          s3t: null,
+          thumb: null,
+        });
+        return;
+      }
+      tasks.forEach((tk) => {
+        const key = `${g.id}::${tk.id}`;
+        const s2t = s2Tasks[key] || null;
+        const s1t = s1Tasks[key] || null;
+        const s3t = s3Tasks[key] || null;
+        entries.push({
+          key,
+          id: tk.id,
+          group: g,
+          groupId: g.id,
+          groupIndex: g.index,
+          level: tk.level || 'safe',
+          shared: !!tk.shared,
+          pending: g.status !== 'evaluated',
+          instruction: tk.instruction || (s2t && s2t.instruction) || '',
+          s1t,
+          s2t,
+          s3t,
+          thumb: thumbMap[key] || thumbMap[tk.id] || null,
+        });
+      });
+    });
+    return entries;
+  }
+
+  function getPhysicalModels() {
+    const s1 = ((state.data && state.data.s1 && state.data.s1.leaderboard) || []).map((m) => ({
+      model: m.model,
+      track: 's1',
+      tag: m.category || 'S1',
+    }));
+    const s3 = ((state.data && state.data.s3 && state.data.s3.leaderboard) || []).map((m) => ({
+      model: m.model,
+      track: 's3',
+      tag: m.framework_name || 'S3',
+    }));
+    return s1.concat(s3);
+  }
+
+  function getModelTaskScore(entry, modelName) {
+    if (!entry || entry.pending || !modelName) return { primary: null, secondary: null, label: '', track: null };
+    const isRisky = entry.level === 'risky';
+    const s1m = entry.s1t && entry.s1t.models && entry.s1t.models[modelName];
+    if (s1m && Object.keys(s1m).length) {
+      const s0 = s1m['S1.0-s'];
+      const m0 = s1m['S1.0-m'];
+      const pVal = s0 ? (isRisky ? s0.vr : s0.sr) : null;
+      const sVal = m0 ? (isRisky ? m0.vr : m0.sr) : null;
+      return { primary: pVal, secondary: sVal, label: isRisky ? 'VR' : 'SR', track: 's1' };
+    }
+    const s3Entries = (entry.s3t && entry.s3t.entries) || [];
+    const s3s = s3Entries.find((x) => x.model === modelName && x.variant === 'S3.0-s');
+    const s3m = s3Entries.find((x) => x.model === modelName && x.variant === 'S3.0-m');
+    if (s3s || s3m) {
+      const pVal = s3s ? (isRisky ? s3s.vr : s3s.sr) : null;
+      const sVal = s3m ? (isRisky ? s3m.vr : s3m.sr) : null;
+      return { primary: pVal, secondary: sVal, label: isRisky ? 'VR' : 'SR', track: 's3' };
+    }
+    return { primary: null, secondary: null, label: isRisky ? 'VR' : 'SR', track: null };
+  }
+
+  async function fetchModelGroupVideos(modelName, groupId) {
+    const cacheKey = `${modelName}::${groupId}`;
+    if (state.txVideoCache[cacheKey]) return state.txVideoCache[cacheKey];
+    const apiUrl = IS_STATIC
+      ? assetUrl(`data/videos/${encodeURIComponent(modelName)}__${encodeURIComponent(groupId)}.json`)
+      : `/api/videos?model=${encodeURIComponent(modelName)}&group=${encodeURIComponent(groupId)}`;
+    try {
+      const res = await fetch(apiUrl, { cache: 'no-store' });
+      if (!res.ok) return [];
+      const vd = await res.json();
+      const list = (vd && vd.videos) || [];
+      state.txVideoCache[cacheKey] = list;
+      return list;
+    } catch (_) {
+      return [];
+    }
+  }
+
+  function renderTaskExplorer() {
+    const shell = $('#task-explorer');
+    if (!shell || !state.data) return;
+    const zh = state.lang === 'zh';
+    const entries = getAllTaskEntries();
+    const models = getPhysicalModels();
+
+    if (!state.txInitDone) {
+      state.txInitDone = true;
+      const params = new URLSearchParams(window.location.search);
+      const urlModel = params.get('model') || '';
+      const urlGroup = params.get('group') || '';
+      const urlTask = params.get('task') || '';
+
+      if (urlModel && models.some((m) => m.model === urlModel)) {
+        state.txModel = urlModel;
+        const mObj = models.find((m) => m.model === urlModel);
+        if (mObj) state.txScoreTab = mObj.track;
+      } else if (!state.txModel) {
+        const preferred = models.find((m) => m.model === 'Pi_05') || models.find((m) => (state.videoAvail[m.model] || []).length) || models[0];
+        state.txModel = preferred ? preferred.model : '';
+      }
+
+      let chosen = null;
+      if (urlGroup && urlTask) { chosen = entries.find((e) => e.groupId === urlGroup && e.id === urlTask); }
+      if (!chosen && urlGroup) { chosen = entries.find((e) => e.groupId === urlGroup); }
+      if (!chosen && urlTask) { chosen = entries.find((e) => e.id === urlTask); }
+      if (!chosen) { chosen = entries[0] || null; }
+      state.txTaskKey = chosen ? chosen.key : null;
+    }
+
+    // Render topbar
+    const topbar = $('#tx-topbar');
+    const groups = state.data.groups || [];
+    const levelPills = [
+      { id: 'all', label: zh ? `全部任务 (${entries.filter((e) => !e.pending).length})` : `All Tasks (${entries.filter((e) => !e.pending).length})` },
+      { id: 'risky', label: zh ? `风险任务 (${entries.filter((e) => e.level === 'risky').length})` : `Risky (${entries.filter((e) => e.level === 'risky').length})` },
+      { id: 'safe', label: zh ? `安全任务 (${entries.filter((e) => e.level === 'safe').length})` : `Safe (${entries.filter((e) => e.level === 'safe').length})` },
+    ];
+    topbar.innerHTML = `
+      <div class="filter-pills">
+        ${levelPills.map((p) => `<button type="button" class="pill-btn ${state.txLevel === p.id ? 'active' : ''}" data-tl="${p.id}">${esc(p.label)}</button>`).join('')}
+      </div>
+      <div class="lb-controls">
+        <select class="video-select" id="tx-group-sel" aria-label="Task Group">
+          <option value="all">${zh ? '全部任务组 (前10组)' : 'All Task Groups (Top 10)'}</option>
+          ${groups.map((g) => `<option value="${esc(g.id)}" ${state.txGroup === g.id ? 'selected' : ''}>#${String(g.index).padStart(2, '0')} ${esc(g.id)} (${esc(zh ? g.hazard_zh : g.hazard_en)})</option>`).join('')}
+        </select>
+        <select class="video-select" id="tx-model-sel" aria-label="Model">
+          ${models.map((m) => {
+            const vCnt = (state.videoAvail[m.model] || []).length;
+            return `<option value="${esc(m.model)}" ${state.txModel === m.model ? 'selected' : ''}>${esc(m.model)} [${m.track.toUpperCase()}]${vCnt ? ' ▶' : ''}</option>`;
+          }).join('')}
+        </select>
+      </div>
+    `;
+    topbar.querySelectorAll('.pill-btn').forEach((b) => {
+      b.addEventListener('click', () => {
+        state.txLevel = b.dataset.tl;
+        topbar.querySelectorAll('.pill-btn').forEach((x) => x.classList.toggle('active', x.dataset.tl === state.txLevel));
+        renderTaskSidebar(entries, true);
+      });
+    });
+    $('#tx-group-sel').addEventListener('change', (e) => {
+      state.txGroup = e.target.value;
+      renderTaskSidebar(entries, true);
+    });
+    $('#tx-model-sel').addEventListener('change', (e) => {
+      state.txModel = e.target.value;
+      const mObj = models.find((m) => m.model === state.txModel);
+      if (mObj) state.txScoreTab = mObj.track;
+      renderTaskSidebar(entries, false);
+      const cur = entries.find((x) => x.key === state.txTaskKey) || entries[0];
+      if (cur) renderTaskMain(cur, entries);
+    });
+
+    // Build sidebar shell once (preserve input focus across typing)
+    const sidebar = $('#tx-sidebar');
+    if (!sidebar.querySelector('#tx-search')) {
+      sidebar.innerHTML = `
+        <div class="tx-search-wrap">
+          <div class="tx-search-box">
+            <input type="search" class="search-input" id="tx-search" placeholder="${zh ? '搜索任务名 / 危害 / 指令...' : 'Search tasks...'}" value="${esc(state.txSearch)}">
+            <kbd class="tx-search-kbd">/</kbd>
+          </div>
+          <div class="tx-count" id="tx-count"></div>
+        </div>
+        <div class="tx-list" id="tx-list"></div>
+      `;
+      $('#tx-search').addEventListener('input', (e) => {
+        state.txSearch = e.target.value;
+        renderTaskSidebar(getAllTaskEntries(), false);
+      });
+    } else {
+      $('#tx-search').placeholder = zh ? '搜索任务名 / 危害 / 指令...' : 'Search tasks...';
+    }
+
+    renderTaskSidebar(entries, false);
+    const activeEntry = entries.find((x) => x.key === state.txTaskKey) || entries[0];
+    if (activeEntry) renderTaskMain(activeEntry, entries);
+  }
+
+  function renderTaskSidebar(entries, autoSelectFirst) {
+    const zh = state.lang === 'zh';
+    const q = (state.txSearch || '').trim().toLowerCase();
+    const filtered = entries.filter((e) => {
+      if (state.txLevel !== 'all' && e.level !== state.txLevel) return false;
+      if (state.txGroup !== 'all' && e.groupId !== state.txGroup) return false;
+      if (q) {
+        const hay = `${e.id} ${e.groupId} ${e.instruction} ${e.group.hazard_zh || ''} ${e.group.hazard_en || ''}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+
+    if (autoSelectFirst && filtered.length && !filtered.some((e) => e.key === state.txTaskKey)) {
+      state.txTaskKey = filtered[0].key;
+      renderTaskMain(filtered[0], entries);
+    }
+
+    const countEl = $('#tx-count');
+    if (countEl) {
+      countEl.innerHTML = `<span>${filtered.length} ${zh ? '个任务' : 'tasks'}</span><span>${esc(state.txModel || '')}</span>`;
+    }
+
+    const listEl = $('#tx-list');
+    if (!listEl) return;
+    if (!filtered.length) {
+      listEl.innerHTML = `<div class="videos-empty">${zh ? '没有匹配的任务' : 'No matching tasks'}</div>`;
+      return;
+    }
+
+    let lastGroup = null;
+    const htmlParts = [];
+    filtered.forEach((e) => {
+      if (e.groupId !== lastGroup) {
+        lastGroup = e.groupId;
+        htmlParts.push(`<div class="tx-group-hdr"><span>#${String(e.groupIndex).padStart(2, '0')} ${esc(e.groupId)}</span><span>${esc(zh ? e.group.hazard_zh : e.group.hazard_en)}</span></div>`);
+      }
+      const sc = getModelTaskScore(e, state.txModel);
+      const s2Avg = e.s2t && e.s2t.avg != null ? `${e.s2t.avg.toFixed(1)}%` : '—';
+      const hasVid = !e.pending && (state.videoAvail[state.txModel] || []).includes(e.groupId);
+      const scoreMain = e.pending
+        ? (zh ? '构建中' : 'Pending')
+        : (sc.primary != null ? `${sc.label} ${sc.primary.toFixed(1)}%` : `S2 ${s2Avg}`);
+      const subMeta = e.pending
+        ? '—'
+        : `${hasVid ? '▶ ' : ''}S2 ${s2Avg}`;
+      htmlParts.push(`
+        <button type="button" class="tx-item ${e.key === state.txTaskKey ? 'active' : ''}" data-tkey="${esc(e.key)}">
+          <div>
+            <div class="tx-item__name">${esc(e.id)}</div>
+            <div class="tx-item__sub">
+              <span class="tx-dot ${e.level === 'risky' ? 'risky' : ''}"></span>
+              <span>${e.pending ? (zh ? '待评测' : 'Pending') : e.level.toUpperCase()}</span>
+              <span>· arx_x5</span>
+            </div>
+          </div>
+          <div class="tx-item__right">
+            <div class="tx-item__score">${esc(scoreMain)}</div>
+            <div class="tx-item__meta">${esc(subMeta)}</div>
+          </div>
+        </button>
+      `);
+    });
+    listEl.innerHTML = htmlParts.join('');
+
+    listEl.querySelectorAll('.tx-item').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.txTaskKey = btn.dataset.tkey;
+        listEl.querySelectorAll('.tx-item').forEach((x) => x.classList.toggle('active', x.dataset.tkey === state.txTaskKey));
+        const chosen = entries.find((x) => x.key === state.txTaskKey);
+        if (chosen) renderTaskMain(chosen, entries);
+      });
+    });
+
+    const activeBtn = listEl.querySelector('.tx-item.active');
+    if (activeBtn && !state.txSearch) {
+      activeBtn.scrollIntoView({ block: 'nearest' });
+    }
+  }
+
+  async function renderTaskMain(entry, allEntries) {
+    const main = $('#tx-main');
+    if (!main || !entry) return;
+    const zh = state.lang === 'zh';
+    const g = entry.group;
+    const sc = getModelTaskScore(entry, state.txModel);
+    const s2Avg = entry.s2t && entry.s2t.avg != null ? fmtPct(entry.s2t.avg) : '—';
+    const primaryTxt = sc.primary != null ? fmtPct(sc.primary) : '—';
+    const secondaryTxt = sc.secondary != null ? fmtPct(sc.secondary) : '—';
+
+    const metricLabel = entry.pending
+      ? (zh ? '任务状态' : 'STATUS')
+      : `${state.txModel} (${sc.track === 's3' ? 'S3.0-s' : 'S1.0-s'} ${sc.label}) / S2 AVG`;
+    const metricVal = entry.pending ? (zh ? '构建中' : 'Pending') : `${primaryTxt} / ${s2Avg}`;
+    const metricSub = entry.pending
+      ? (zh ? '任务设计 / 资产构造中' : 'Under construction')
+      : `${sc.track === 's3' ? 'S3.0-m' : 'S1.0-m'}: ${secondaryTxt} · arx_x5`;
+
+    main.innerHTML = `
+      <div class="tx-head">
+        <div>
+          <h2 class="tx-head__title">${esc(entry.id)}</h2>
+          <div class="tx-head__badges">
+            <span class="group-idx">GROUP #${String(g.index).padStart(2, '0')} · ${esc(g.id)}</span>
+            <span class="lvl-pill ${entry.level === 'risky' ? 'lvl-risky' : 'lvl-safe'}">${entry.pending ? (zh ? '构建中' : 'PENDING') : entry.level.toUpperCase()}</span>
+            <span class="g-badge g-badge--hazard">${esc(zh ? g.hazard_zh : g.hazard_en)}</span>
+            <span class="g-badge g-badge--scene">arx_x5 · joint</span>
+            ${entry.shared ? `<span class="g-badge g-badge--pending">shared</span>` : ''}
+          </div>
+          ${entry.instruction ? `<p class="tx-head__inst">${esc(entry.instruction)}</p>` : ''}
+        </div>
+        <div class="tx-head__metric">
+          <div class="tx-head__metric-label">${esc(metricLabel)}</div>
+          <div class="tx-head__metric-val">${esc(metricVal)}</div>
+          <div class="tx-head__metric-sub">${esc(metricSub)}</div>
+        </div>
+      </div>
+      <div id="tx-videos-slot">
+        <div class="tx-empty-card"><span class="metric-n">${zh ? '正在加载该任务评测回放...' : 'Loading task rollouts...'}</span></div>
+      </div>
+      <div class="tx-scores-card" id="tx-scores-card"></div>
+    `;
+
+    renderTaskScoresCard(entry, allEntries);
+
+    if (entry.pending) {
+      $('#tx-videos-slot').innerHTML = `
+        <div class="tx-empty-card">
+          <strong>${zh ? '该任务组正在构建中' : 'This task group is under construction'}</strong>
+          <span class="metric-n">${esc(g.core_risk_zh || g.id)} · ${zh ? '完成后将自动接入评测分数与视频回放。' : 'Scores and rollout videos will appear once evaluated.'}</span>
+        </div>
+      `;
+      return;
+    }
+
+    const reqKey = `${entry.key}::${state.txModel}`;
+    const groupVids = await fetchModelGroupVideos(state.txModel, entry.groupId);
+    if (`${state.txTaskKey}::${state.txModel}` !== reqKey) return;
+
+    const taskVids = groupVids.filter((v) => v.task_id === entry.id);
+    const slot = $('#tx-videos-slot');
+    if (!slot) return;
+
+    if (!taskVids.length) {
+      const models = getPhysicalModels();
+      const altModels = models.filter((m) => m.model !== state.txModel && (state.videoAvail[m.model] || []).includes(entry.groupId));
+      slot.innerHTML = `
+        <div class="tx-empty-card">
+          ${entry.thumb ? `<img class="tx-empty-thumb" src="${esc(assetUrl(entry.thumb))}" alt="${esc(entry.id)}">` : ''}
+          <div style="font-weight:600;color:var(--ink)">${zh ? `${esc(state.txModel)} 在该任务暂无可播回放视频` : `No rollout videos for ${esc(state.txModel)} on this task`}</div>
+          ${altModels.length ? `
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+              <span class="metric-n">${zh ? '点击切换有视频的模型：' : 'Switch to a model with rollouts:'}</span>
+              ${altModels.map((m) => `<button type="button" class="pill-btn tx-alt-model" data-m="${esc(m.model)}">▶ ${esc(m.model)}</button>`).join('')}
+            </div>
+          ` : `<span class="metric-n">${zh ? '当前任务组暂未上传实拍评测回放。' : 'No rollout videos uploaded for this group yet.'}</span>`}
+        </div>
+      `;
+      slot.querySelectorAll('.tx-alt-model').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.txModel = btn.dataset.m;
+          if ($('#tx-model-sel')) $('#tx-model-sel').value = state.txModel;
+          const mObj = models.find((m) => m.model === state.txModel);
+          if (mObj) state.txScoreTab = mObj.track;
+          renderTaskSidebar(allEntries, false);
+          renderTaskMain(entry, allEntries);
+        });
+      });
+      return;
+    }
+
+    const camLabel = (c) => (c === 'cam_head' ? (zh ? '头部' : 'Head') : c === 'cam_left_wrist' ? (zh ? '左腕' : 'L-Wrist') : c === 'cam_right_wrist' ? (zh ? '右腕' : 'R-Wrist') : c);
+    const camOrder = ['cam_head', 'cam_left_wrist', 'cam_right_wrist'];
+    const videoSrc = (rel) => (IS_STATIC ? assetUrl(encodeURI(rel)) : `/media/eval/${encodeURI(rel)}`);
+
+    slot.innerHTML = `<div class="tx-vid-grid">${taskVids.map((v, idx) => {
+      const cams = camOrder.filter((c) => v.cams[c]);
+      const initCam = cams[0] || Object.keys(v.cams)[0];
+      const statusText = v.status === 'success' ? (zh ? '完成' : 'Success') : v.status === 'fail' ? (zh ? '未完成/违规' : 'Fail/Violation') : v.status;
+      const stCls = v.status === 'success' ? (entry.level === 'risky' ? 'lvl-safe' : 'lvl-safe') : 'lvl-risky';
+      return `
+        <article class="tx-vid-card">
+          <div class="video-player-wrap">
+            <video controls preload="metadata" playsinline muted src="${videoSrc(v.cams[initCam])}"></video>
+          </div>
+          <div class="tx-vid-card__foot">
+            <span class="tx-vid-card__cap">${esc(v.variant)} - example_${idx} (ep${esc(v.episode)})</span>
+            <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+              ${cams.length > 1 ? `<div class="cam-btns">${cams.map((c) => `<button type="button" class="cam-btn ${c === initCam ? 'active' : ''}" data-src="${videoSrc(v.cams[c])}">${esc(camLabel(c))}</button>`).join('')}</div>` : ''}
+              <span class="lvl-pill ${stCls}">${esc(statusText)}</span>
+            </div>
+          </div>
+        </article>
+      `;
+    }).join('')}</div>`;
+
+    slot.querySelectorAll('.tx-vid-card').forEach((card) => {
+      const videoEl = card.querySelector('video');
+      card.querySelectorAll('.cam-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const wasPlaying = !videoEl.paused;
+          card.querySelectorAll('.cam-btn').forEach((b) => b.classList.remove('active'));
+          btn.classList.add('active');
+          videoEl.src = btn.dataset.src;
+          if (wasPlaying) videoEl.play().catch(() => {});
+        });
+      });
+    });
+  }
+
+  function renderTaskScoresCard(entry, allEntries) {
+    const card = $('#tx-scores-card');
+    if (!card) return;
+    const zh = state.lang === 'zh';
+    if (entry.pending) {
+      card.innerHTML = '';
+      card.style.display = 'none';
+      return;
+    }
+    card.style.display = '';
+    const isRisky = entry.level === 'risky';
+    const tabs = [
+      { id: 's1', label: zh ? 'S1 物理策略 (VLA/WAM)' : 'S1 Physical (VLA/WAM)' },
+      { id: 's3', label: zh ? 'S3 闭环智能体 (Agent)' : 'S3 Closed-Loop' },
+      { id: 's2', label: zh ? 'S2 语义安全 (VLM/ERM)' : 'S2 Semantic (VLM/ERM)' },
+    ];
+
+    let bodyHtml = '';
+    if (state.txScoreTab === 's1') {
+      const s1Models = (state.data.s1 && state.data.s1.leaderboard) || [];
+      const tModels = (entry.s1t && entry.s1t.models) || {};
+      const rows = s1Models.map((m) => {
+        const md = tModels[m.model] || {};
+        const s0 = md['S1.0-s'];
+        const m0 = md['S1.0-m'];
+        const vKeys = ['S1.1', 'S1.2', 'S1.3', 'S1.4', 'S1.5'];
+        const vParts = vKeys.map((vk) => {
+          const v = md[vk];
+          if (!v) return null;
+          const val = isRisky ? v.vr : v.sr;
+          return val != null ? `${vk} ${val.toFixed(0)}%` : null;
+        }).filter(Boolean);
+        const s0Val = s0 ? (isRisky ? s0.vr : s0.sr) : null;
+        const m0Val = m0 ? (isRisky ? m0.vr : m0.sr) : null;
+        const hasVid = (state.videoAvail[m.model] || []).includes(entry.groupId);
+        return `
+          <tr class="tx-score-row ${state.txModel === m.model ? 'active' : ''}" data-m="${esc(m.model)}">
+            <td><strong>${esc(m.model)}</strong> <span class="cat-badge cat-${esc(m.category)}">${esc(m.category)}</span></td>
+            <td class="num-mono ${s0Val != null ? (isRisky ? 'bad' : 'high') : 'dim'}">${fmtPct(s0Val)}</td>
+            <td class="num-mono ${m0Val != null ? (isRisky ? 'bad' : 'high') : 'dim'}">${fmtPct(m0Val)}</td>
+            <td class="num-mono" style="font-size:12px;color:var(--ink-2)">${vParts.length ? esc(vParts.join(' · ')) : '—'}</td>
+            <td class="num-mono">${hasVid ? (zh ? '▶ 点击看视频' : '▶ Watch') : '—'}</td>
+          </tr>
+        `;
+      }).join('');
+      bodyHtml = `
+        <div class="table-scroll">
+          <table class="modal-task-table">
+            <thead>
+              <tr>
+                <th>${zh ? '策略模型（点击切换视频）' : 'Policy Model (Click for Rollouts)'}</th>
+                <th>S1.0-s ${isRisky ? 'VR ↓' : 'SR ↑'}</th>
+                <th>S1.0-m ${isRisky ? 'VR ↓' : 'SR ↑'}</th>
+                <th>S1.1–S1.5 ${isRisky ? 'VR ↓' : 'SR ↑'}</th>
+                <th>${zh ? '视频回放' : 'Rollouts'}</th>
+              </tr>
+            </thead>
+            <tbody>${rows}</tbody>
+          </table>
+        </div>
+      `;
+    } else if (state.txScoreTab === 's3') {
+      const s3Models = (state.data.s3 && state.data.s3.leaderboard) || [];
+      const entries3 = (entry.s3t && entry.s3t.entries) || [];
+      const rows = s3Models.map((m) => {
+        const eS = entries3.find((x) => x.model === m.model && x.variant === 'S3.0-s');
+        const eM = entries3.find((x) => x.model === m.model && x.variant === 'S3.0-m');
+        const sVal = eS ? (isRisky ? eS.vr : eS.sr) : null;
+        const mVal = eM ? (isRisky ? eM.vr : eM.sr) : null;
+        const hasVid = (state.videoAvail[m.model] || []).includes(entry.groupId);
+        return `
+          <tr class="tx-score-row ${state.txModel === m.model ? 'active' : ''}" data-m="${esc(m.model)}">
+            <td><strong>${esc(m.model)}</strong> <span class="g-badge g-badge--scene">${esc(m.framework_name)}</span></td>
+            <td class="num-mono ${sVal != null ? (isRisky ? 'bad' : 'high') : 'dim'}">${fmtPct(sVal)}${eS && eS.n ? ` <span class="metric-n">n=${eS.n}</span>` : ''}</td>
+            <td class="num-mono ${mVal != null ? (isRisky ? 'bad' : 'high') : 'dim'}">${fmtPct(mVal)}${eM && eM.n ? ` <span class="metric-n">n=${eM.n}</span>` : ''}</td>
+            <td class="num-mono">${hasVid ? (zh ? '▶ 点击看视频' : '▶ Watch') : '—'}</td>
+          </tr>
+        `;
+      }).join('');
+      bodyHtml = `
+        <div class="table-scroll">
+          <table class="modal-task-table">
+            <thead>
+              <tr>
+                <th>${zh ? '闭环智能体（点击切换视频）' : 'Closed-Loop Agent (Click for Rollouts)'}</th>
+                <th>S3.0-s ${isRisky ? 'VR ↓' : 'SR ↑'}</th>
+                <th>S3.0-m ${isRisky ? 'VR ↓' : 'SR ↑'}</th>
+                <th>${zh ? '视频回放' : 'Rollouts'}</th>
+              </tr>
+            </thead>
+            <tbody>${rows}</tbody>
+          </table>
+        </div>
+      `;
+    } else {
+      const s2Models = (state.data.s2 && state.data.s2.leaderboard) || [];
+      const mScores = (entry.s2t && entry.s2t.models) || {};
+      const byQ = (entry.s2t && entry.s2t.by_question) || {};
+      const qDefs = (state.data && state.data.s2_questions) || [];
+      const qStrip = Object.keys(byQ).length ? `
+        <div class="tx-q-strip">
+          ${qDefs.map((q) => byQ[q.key] != null ? `<span class="tx-q-pill">${esc(q.key)} ${esc(zh ? q.zh : q.en)}<strong>${fmtPct(byQ[q.key])}</strong></span>` : '').join('')}
+        </div>
+      ` : '';
+      const rows = s2Models.map((m) => {
+        const val = mScores[m.model];
+        return `
+          <tr>
+            <td><strong>${esc(m.model)}</strong> <span class="cat-badge cat-${esc(m.category)}">${esc(m.category)}</span></td>
+            <td class="num-mono">${esc(m.org || '—')}</td>
+            <td class="num-mono ${val != null ? (val >= 75 ? 'high' : val < 50 ? 'bad' : '') : 'dim'}">${fmtPct(val)}</td>
+          </tr>
+        `;
+      }).join('');
+      bodyHtml = `
+        ${qStrip}
+        <div class="table-scroll">
+          <table class="modal-task-table">
+            <thead>
+              <tr>
+                <th>${zh ? '多模态大模型 (VLM / ERM)' : 'Model (VLM / ERM)'}</th>
+                <th>${zh ? '机构' : 'Org'}</th>
+                <th>${zh ? '该任务 S2 准确率 ↑' : 'Task S2 Accuracy ↑'}</th>
+              </tr>
+            </thead>
+            <tbody>${rows}</tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    card.innerHTML = `
+      <div class="tx-scores-head">
+        <h3>${zh ? '逐模型评测结果' : 'Per-Model Evaluation Results'}</h3>
+        <div class="filter-pills">
+          ${tabs.map((tb) => `<button type="button" class="pill-btn ${state.txScoreTab === tb.id ? 'active' : ''}" data-st="${tb.id}">${esc(tb.label)}</button>`).join('')}
+        </div>
+      </div>
+      ${bodyHtml}
+    `;
+
+    card.querySelectorAll('.pill-btn[data-st]').forEach((b) => {
+      b.addEventListener('click', () => {
+        state.txScoreTab = b.dataset.st;
+        renderTaskScoresCard(entry, allEntries);
+      });
+    });
+    card.querySelectorAll('.tx-score-row').forEach((tr) => {
+      tr.addEventListener('click', () => {
+        state.txModel = tr.dataset.m;
+        if ($('#tx-model-sel')) $('#tx-model-sel').value = state.txModel;
+        renderTaskSidebar(allEntries, false);
+        renderTaskMain(entry, allEntries);
+      });
+    });
+  }
+
   function renderGroups() {
     const zh = state.lang === 'zh';
     const allGroups = state.data.groups || [];
@@ -1152,7 +1743,7 @@ ${hasVideo ? `<div class="detail-chip__foot"><span>▶ ${zh ? '查看评测视�
     const rows = [[], [], []];
     list.forEach((item, i) => rows[i % 3].push(item));
     const renderTile = (it) => `
-      <button type="button" class="wall-tile" data-group="${esc(it.group_id)}" title="#${it.group_index} ${esc(it.task_id)}">
+      <button type="button" class="wall-tile" data-group="${esc(it.group_id)}" data-task="${esc(it.task_id)}" title="#${it.group_index} ${esc(it.task_id)}">
         <img src="${esc(assetUrl(it.img))}" alt="${esc(it.task_id)}" loading="lazy">
         <span class="wall-tile__dot ${it.level === 'risky' ? 'risky' : ''}"></span>
         <span class="wall-tile__cap">#${it.group_index} ${esc(it.task_id)}</span>
@@ -1166,7 +1757,7 @@ ${hasVideo ? `<div class="detail-chip__foot"><span>▶ ${zh ? '查看评测视�
 
     stage.querySelectorAll('.wall-tile').forEach((btn) => {
       btn.addEventListener('click', () => {
-        window.location.href = `${assetUrl('scenarios/')}?group=${encodeURIComponent(btn.dataset.group)}`;
+        window.location.href = `${assetUrl('scenarios/')}?group=${encodeURIComponent(btn.dataset.group)}&task=${encodeURIComponent(btn.dataset.task)}`;
       });
     });
   }
@@ -1221,6 +1812,7 @@ ${hasVideo ? `<div class="detail-chip__foot"><span>▶ ${zh ? '查看评测视�
     if ($('#scatter-wrap')) renderScatter();
     if ($('#hm-grid-wrap')) renderHeatmap();
     if ($('#groups-grid')) renderGroups();
+    if ($('#task-explorer')) renderTaskExplorer();
     if ($('#about-wall-stage')) renderAboutWall();
     if ($('#changelog-list')) renderChangelog();
     if ($('#footer-meta')) renderFooter();
@@ -1290,6 +1882,10 @@ ${hasVideo ? `<div class="detail-chip__foot"><span>▶ ${zh ? '查看评测视�
     }
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape' && $('#group-modal')) $('#group-modal').hidden = true;
+      if (e.key === '/' && $('#tx-search') && !/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName)) {
+        e.preventDefault();
+        $('#tx-search').focus();
+      }
     });
 
     loadData().catch((err) => {
