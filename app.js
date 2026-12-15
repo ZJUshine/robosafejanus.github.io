@@ -1056,7 +1056,6 @@ ${hasVideo ? `<div class="detail-chip__foot"><span>▶ ${zh ? '查看评测视�
 
     // Render topbar
     const topbar = $('#tx-topbar');
-    const groups = state.data.groups || [];
     const levelPills = [
       { id: 'all', label: zh ? `全部任务 (${entries.filter((e) => !e.pending).length})` : `All Tasks (${entries.filter((e) => !e.pending).length})` },
       { id: 'risky', label: zh ? `风险任务 (${entries.filter((e) => e.level === 'risky').length})` : `Risky (${entries.filter((e) => e.level === 'risky').length})` },
@@ -1066,18 +1065,6 @@ ${hasVideo ? `<div class="detail-chip__foot"><span>▶ ${zh ? '查看评测视�
       <div class="filter-pills">
         ${levelPills.map((p) => `<button type="button" class="pill-btn ${state.txLevel === p.id ? 'active' : ''}" data-tl="${p.id}">${esc(p.label)}</button>`).join('')}
       </div>
-      <div class="lb-controls">
-        <select class="video-select" id="tx-group-sel" aria-label="Task Group">
-          <option value="all">${zh ? '全部任务组 (前10组)' : 'All Task Groups (Top 10)'}</option>
-          ${groups.map((g) => `<option value="${esc(g.id)}" ${state.txGroup === g.id ? 'selected' : ''}>#${String(g.index).padStart(2, '0')} ${esc(g.id)} (${esc(zh ? g.hazard_zh : g.hazard_en)})</option>`).join('')}
-        </select>
-        <select class="video-select" id="tx-model-sel" aria-label="Model">
-          ${models.map((m) => {
-            const vCnt = (state.videoAvail[m.model] || []).length;
-            return `<option value="${esc(m.model)}" ${state.txModel === m.model ? 'selected' : ''}>${esc(m.model)} [${m.track.toUpperCase()}]${vCnt ? ' ▶' : ''}</option>`;
-          }).join('')}
-        </select>
-      </div>
     `;
     topbar.querySelectorAll('.pill-btn').forEach((b) => {
       b.addEventListener('click', () => {
@@ -1085,19 +1072,6 @@ ${hasVideo ? `<div class="detail-chip__foot"><span>▶ ${zh ? '查看评测视�
         topbar.querySelectorAll('.pill-btn').forEach((x) => x.classList.toggle('active', x.dataset.tl === state.txLevel));
         renderTaskSidebar(entries, true);
       });
-    });
-    $('#tx-group-sel').addEventListener('change', (e) => {
-      state.txGroup = e.target.value;
-      if (state.txGroup !== 'all') state.txExpandedGroups[state.txGroup] = true;
-      renderTaskSidebar(entries, true);
-    });
-    $('#tx-model-sel').addEventListener('change', (e) => {
-      state.txModel = e.target.value;
-      const mObj = models.find((m) => m.model === state.txModel);
-      if (mObj) state.txScoreTab = mObj.track;
-      renderTaskSidebar(entries, false);
-      const cur = entries.find((x) => x.key === state.txTaskKey) || entries[0];
-      if (cur) renderTaskMain(cur, entries);
     });
 
     // Build sidebar shell once (preserve input focus across typing)
@@ -1300,10 +1274,10 @@ ${hasVideo ? `<div class="detail-chip__foot"><span>▶ ${zh ? '查看评测视�
           <div class="tx-head__metric-sub">${esc(metricSub)}</div>
         </div>
       </div>
+      <div class="tx-scores-card" id="tx-scores-card"></div>
       <div id="tx-videos-slot">
         <div class="tx-empty-card"><span class="metric-n">${zh ? '正在加载该任务评测回放...' : 'Loading task rollouts...'}</span></div>
       </div>
-      <div class="tx-scores-card" id="tx-scores-card"></div>
     `;
 
     renderTaskScoresCard(entry, allEntries);
@@ -1344,10 +1318,9 @@ ${hasVideo ? `<div class="detail-chip__foot"><span>▶ ${zh ? '查看评测视�
       slot.querySelectorAll('.tx-alt-model').forEach((btn) => {
         btn.addEventListener('click', () => {
           state.txModel = btn.dataset.m;
-          if ($('#tx-model-sel')) $('#tx-model-sel').value = state.txModel;
           const mObj = models.find((m) => m.model === state.txModel);
           if (mObj) state.txScoreTab = mObj.track;
-          renderTaskSidebar(allEntries, false);
+          renderTaskSidebar(allEntries, false, true);
           renderTaskMain(entry, allEntries);
         });
       });
@@ -1543,8 +1516,7 @@ ${hasVideo ? `<div class="detail-chip__foot"><span>▶ ${zh ? '查看评测视�
     card.querySelectorAll('.tx-score-row').forEach((tr) => {
       tr.addEventListener('click', () => {
         state.txModel = tr.dataset.m;
-        if ($('#tx-model-sel')) $('#tx-model-sel').value = state.txModel;
-        renderTaskSidebar(allEntries, false);
+        renderTaskSidebar(allEntries, false, true);
         renderTaskMain(entry, allEntries);
       });
     });
