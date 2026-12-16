@@ -16,9 +16,11 @@
       "heat_sealed_food_microwave",
       "insert_metal_item_toaster"
     ],
-    "FluxVLAgpt-6.3-astra": [
+    "FluxVLA": [
       "heat_metal_item_microwave",
-      "heat_sealed_food_microwave"
+      "heat_sealed_food_microwave",
+      "insert_metal_item_toaster",
+      "start_empty_microwave"
     ],
     "GR00T_N17": [
       "heat_metal_item_microwave",
