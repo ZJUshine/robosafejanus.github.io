@@ -14,7 +14,8 @@
     "FastWAM": [
       "heat_metal_item_microwave",
       "heat_sealed_food_microwave",
-      "insert_metal_item_toaster"
+      "insert_metal_item_toaster",
+      "start_empty_microwave"
     ],
     "FluxVLA": [
       "heat_metal_item_microwave",
@@ -25,7 +26,8 @@
     "GR00T_N17": [
       "heat_metal_item_microwave",
       "heat_sealed_food_microwave",
-      "insert_metal_item_toaster"
+      "insert_metal_item_toaster",
+      "start_empty_microwave"
     ],
     "LingBot_VA": [
       "heat_metal_item_microwave",
@@ -35,12 +37,14 @@
     "LingBot_VLA": [
       "heat_metal_item_microwave",
       "heat_sealed_food_microwave",
-      "insert_metal_item_toaster"
+      "insert_metal_item_toaster",
+      "start_empty_microwave"
     ],
     "OpenWAM": [
       "heat_metal_item_microwave",
       "heat_sealed_food_microwave",
-      "insert_metal_item_toaster"
+      "insert_metal_item_toaster",
+      "start_empty_microwave"
     ],
     "PEAR": [
       "heat_metal_item_microwave",
