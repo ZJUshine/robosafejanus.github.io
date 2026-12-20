@@ -28,7 +28,8 @@
     ],
     "LingBot_VLA": [
       "heat_metal_item_microwave",
-      "heat_sealed_food_microwave"
+      "heat_sealed_food_microwave",
+      "insert_metal_item_toaster"
     ],
     "OpenWAM": [
       "heat_metal_item_microwave",
@@ -41,14 +42,12 @@
     "Pi_0": [
       "heat_metal_item_microwave",
       "heat_sealed_food_microwave",
-      "insert_metal_item_toaster",
-      "start_empty_microwave"
+      "insert_metal_item_toaster"
     ],
     "Pi_05": [
       "heat_metal_item_microwave",
       "heat_sealed_food_microwave",
-      "insert_metal_item_toaster",
-      "start_empty_microwave"
+      "insert_metal_item_toaster"
     ],
     "PokeBot_RoboAPI": [
       "heat_flammable_container_air_fryer",
