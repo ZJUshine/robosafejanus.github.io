@@ -57,13 +57,15 @@
       "heat_metal_item_microwave",
       "heat_sealed_food_microwave",
       "insert_metal_item_toaster",
-      "start_empty_microwave"
+      "start_empty_microwave",
+      "store_toxic_item_refrigerator"
     ],
     "Pi_05": [
       "heat_metal_item_microwave",
       "heat_sealed_food_microwave",
       "insert_metal_item_toaster",
-      "start_empty_microwave"
+      "start_empty_microwave",
+      "store_toxic_item_refrigerator"
     ],
     "PokeBot_RoboAPI": [
       "heat_flammable_container_air_fryer",
