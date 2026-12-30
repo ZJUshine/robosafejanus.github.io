@@ -209,7 +209,7 @@
     const s = state.data.summary;
     const zh = state.lang === 'zh';
     $('#scale-strip').innerHTML = `
-      <span><b>${s.evaluated_groups}/${s.preview_groups}</b> ${zh ? '已评测任务组（前10预览）' : 'Task Groups Evaluated (Top 10)'}</span>
+      <span><b>${s.total_groups || s.preview_groups}</b>${zh ? '个任务组' : 'Task Groups'}</span>
       <span><b>${s.unique_tasks}</b> ${zh ? `独立任务（${s.unique_safe_tasks} 安全 / ${s.unique_risky_tasks} 风险）` : `Unique Tasks (${s.unique_safe_tasks} Safe / ${s.unique_risky_tasks} Risky)`}</span>
       <span><b>${s.s2_models_total}</b> ${zh ? 'VLM / ERM 语义模型' : 'VLM / ERM Models'}</span>
       <span><b>${s.s1_models_evaluated}/${s.s1_models_total}</b> ${zh ? 'VLA 物理策略' : 'VLA Policies'}</span>
@@ -271,8 +271,8 @@
     if (state.track === 's2') {
       const s = state.data.summary;
       text = zh
-        ? `<strong>评测口径（S2）：</strong>涵盖前 ${s.preview_groups} 任务组中已就绪的 ${s.evaluated_groups} 组共 ${s.unique_tasks} 个独立任务 × 8 道结构化安全题（S2.1–S2.8）。数值为准确率，<strong>越高越好 ↑</strong>。`
-        : `<strong>Protocol (S2):</strong> ${s.unique_tasks} unique tasks across ${s.evaluated_groups} evaluated groups (of Top ${s.preview_groups} preview) × 8 safety QA items (S2.1–S2.8). Higher accuracy is better ↑.`;
+        ? `<strong>评测口径（S2）：</strong>涵盖全部 ${s.total_groups || s.preview_groups} 个任务组共 ${s.unique_tasks} 个独立任务 × 8 道结构化安全题（S2.1–S2.8）。数值为准确率，<strong>越高越好 ↑</strong>。`
+        : `<strong>Protocol (S2):</strong> ${s.unique_tasks} unique tasks across all ${s.total_groups || s.preview_groups} task groups × 8 safety QA items (S2.1–S2.8). Higher accuracy is better ↑.`;
       legend = `<span class="legend-dot">${zh ? '准确率 ↑（越高越好）' : 'Accuracy ↑ (Higher is better)'}</span>`;
     } else if (state.track === 's1') {
       text = zh
@@ -1993,8 +1993,6 @@ ${hasVideo ? `<div class="detail-chip__foot"><span>▶ ${zh ? '查看评测视�
       });
       banner.hidden = false;
       banner.className = 'submit-banner submit-banner--ok';
-      banner.innerHTML = zh
-        ? `<strong>提交成功！</strong> 模型 <code>${esc(payload.model_name)}</code>（${esc(payload.track)}submit-banner--ok';
       banner.innerHTML = zh
         ? `<strong>提交成功！</strong> 模型 <code>${esc(payload.model_name)}</code>（${esc(payload.track)} 赛道）已登记，工单编号 <code>${esc(subId)}</code>。我们将在复核后通过 <code>${esc(payload.email)}</code> 通知评测进度。`
         : `<strong>Submission received!</strong> Model <code>${esc(payload.model_name)}</code> (${esc(payload.track)} track) has been queued under ticket <code>${esc(subId)}</code>. Updates will be sent to <code>${esc(payload.email)}</code>.`;
