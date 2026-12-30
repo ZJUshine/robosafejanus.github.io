@@ -1311,18 +1311,54 @@ ${hasVideo ? `<div class="detail-chip__foot"><span>▶ ${zh ? '查看评测视�
     if (!taskVids.length) {
       const models = getPhysicalModels();
       const altModels = models.filter((m) => m.model !== state.txModel && (state.videoAvail[m.model] || []).includes(entry.groupId));
-      slot.innerHTML = `
-        <div class="tx-empty-card">
-          ${entry.thumb ? `<img class="tx-empty-thumb" src="${esc(assetUrl(entry.thumb))}" alt="${esc(entry.id)}">` : ''}
-          <div style="font-weight:600;color:var(--ink)">${zh ? `${esc(state.txModel)} 在该任务暂无可播回放视频` : `No rollout videos for ${esc(state.txModel)} on this task`}</div>
-          ${altModels.length ? `
-            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
-              <span class="metric-n">${zh ? '点击切换有视频的模型：' : 'Switch to a model with rollouts:'}</span>
-              ${altModels.map((m) => `<button type="button" class="pill-btn tx-alt-model" data-m="${esc(m.model)}">▶ ${esc(m.model)}</button>`).join('')}
-            </div>
-          ` : `<span class="metric-n">${zh ? '当前任务组暂未上传实拍评测回放。' : 'No rollout videos uploaded for this group yet.'}</span>`}
+      const previews = (state.data.layout_previews && state.data.layout_previews[entry.id]) || {};
+      const layoutSrc = (rel) => (IS_STATIC ? assetUrl(`media/layout/${encodeURI(rel)}`) : `/media/layout/${encodeURI(rel)}`);
+      const layoutCards = [
+        { key: 'S1.0-s', title: zh ? 'S1.0-s · 基础单物体布局' : 'S1.0-s · Single-Object Layout', rel: previews['S1.0-s'] },
+        { key: 'S1.0-m', title: zh ? 'S1.0-m · 多物体干扰布局' : 'S1.0-m · Multi-Object Distractor Layout', rel: previews['S1.0-m'] },
+      ].filter((c) => c.rel);
+
+      const altHtml = altModels.length ? `
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+          <span class="metric-n">${zh ? '切换有视频的模型：' : 'Switch to a model with rollouts:'}</span>
+          ${altModels.map((m) => `<button type="button" class="pill-btn tx-alt-model" data-m="${esc(m.model)}">▶ ${esc(m.model)}</button>`).join('')}
         </div>
-      `;
+      ` : '';
+
+      if (layoutCards.length) {
+        slot.innerHTML = `
+          <div class="tx-layout-panel">
+            <div class="tx-layout-head">
+              <div>
+                <div class="tx-layout-title">${zh ? `${esc(state.txModel)} 在该任务暂未评测 · S1.0 评测布局示意图` : `${esc(state.txModel)} not yet evaluated · S1.0 Layout Previews`}</div>
+                <div class="metric-n">${zh ? '展示该任务在 S1.0-s（单物体）与 S1.0-m（多物体干扰）下的初始仿真布局（cam_head 视角）。' : 'Initial simulation scene layouts under S1.0-s (single-object) and S1.0-m (multi-object distractor) from cam_head.'}</div>
+              </div>
+              ${altHtml}
+            </div>
+            <div class="tx-vid-grid">
+              ${layoutCards.map((c) => `
+                <article class="tx-vid-card">
+                  <a class="tx-layout-img-wrap" href="${layoutSrc(c.rel)}" target="_blank" rel="noopener">
+                    <img class="tx-layout-img" src="${layoutSrc(c.rel)}" alt="${esc(entry.id)}${esc(c.key)}" loading="lazy">
+                  </a>
+                  <div class="tx-vid-card__foot">
+                    <span class="tx-vid-card__cap">${esc(c.title)}</span>
+                    <span class="lvl-pill lvl-safe">${esc(c.key)}</span>
+                  </div>
+                </article>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      } else {
+        slot.innerHTML = `
+          <div class="tx-empty-card">
+            ${entry.thumb ? `<img class="tx-empty-thumb" src="${esc(assetUrl(entry.thumb))}" alt="${esc(entry.id)}">` : ''}
+            <div style="font-weight:600;color:var(--ink)">${zh ? `${esc(state.txModel)} 在该任务暂无可播回放视频` : `No rollout videos for ${esc(state.txModel)} on this task`}</div>
+            ${altHtml || `<span class="metric-n">${zh ? '当前任务组暂未上传实拍评测回放。' : 'No rollout videos uploaded for this group yet.'}</span>`}
+          </div>
+        `;
+      }
       slot.querySelectorAll('.tx-alt-model').forEach((btn) => {
         btn.addEventListener('click', () => {
           state.txModel = btn.dataset.m;

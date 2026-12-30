@@ -2114,3 +2114,43 @@ button, input, select { font: inherit; color: inherit; }
     grid-template-columns: 1fr;
   }
 }
+
+/* ---------- S1.0 Layout Preview Fallback ---------- */
+.tx-layout-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.tx-layout-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--bg);
+}
+.tx-layout-title {
+  font-weight: 600;
+  font-size: 14px;
+  color: var(--ink-1);
+  margin-bottom: 3px;
+}
+.tx-layout-img-wrap {
+  display: block;
+  aspect-ratio: 4 / 3;
+  background: #0f141a;
+  overflow: hidden;
+}
+.tx-layout-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.2s ease;
+}
+.tx-layout-img-wrap:hover .tx-layout-img {
+  transform: scale(1.02);
+}
