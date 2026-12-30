@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>RoboSafeJanus · Submit a Model</title>
+  <meta name="description" content="Submit your VLM, ERM, VLA policy, or closed-loop embodied agent for RoboSafeJanus benchmark evaluation.">
+  <link rel="icon" type="image/svg+xml" href="../favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700;800&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+  <link rel="stylesheet" href="../styles.css">
+</head>
+<body data-page="submit" data-base="../" data-mode="static">
+  <header class="site-nav" id="site-nav">
+    <div class="site-nav__pill">
+      <a class="wordmark" href="../">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 64 64" fill="none">
+            <path d="M22 18v-5" stroke="#059669" stroke-width="3" stroke-linecap="round"/>
+            <circle cx="22" cy="10.5" r="3.2" fill="#10b981"/>
+            <path d="M40.5 18.5L46 8.5l2 10.5" fill="#e5484d"/>
+            <rect x="5.5" y="28" width="5" height="13" rx="2.5" fill="#059669"/>
+            <path d="M53.5 28h3.5l2 3.5v6l-2 3.5h-3.5V28z" fill="#c4282e"/>
+            <path d="M30.8 17H21c-5.5 0-10 4.5-10 10v15.5C11 48.3 15.7 53 21.5 53h9.3V17z" fill="#10b981"/>
+            <path d="M33.2 17h10.3L53 24.5v19L45.5 53H33.2V17z" fill="#e5484d"/>
+            <path d="M30.8 19.5H21.5c-4.1 0-7.5 3.4-7.5 7.5v3h16.8v-10.5z" fill="#ffffff" fill-opacity="0.14"/>
+            <path d="M33.2 19.5h9.2l7.6 6V30H33.2V19.5z" fill="#0f141a" fill-opacity="0.12"/>
+            <path d="M30.8 26.5H19c-2.2 0-4 1.8-4 4v5.5c0 2.2 1.8 4 4 4h11.8V26.5z" fill="#0f141a"/>
+            <path d="M33.2 26.5h12.3l3.5 3.5v6.5L45.5 40H33.2V26.5z" fill="#0f141a"/>
+            <path d="M18.8 34.5c1.1-2.8 4.8-2.8 5.9 0" stroke="#34d399" stroke-width="2.8" stroke-linecap="round"/>
+            <path d="M37.5 35.8l8.8-4.3-1.2 5.1-7.6-.8z" fill="#ff6b6b"/>
+            <path d="M21.5 45.2c2.2 2.2 5.6 2.5 8.5 2.1" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round"/>
+            <path d="M34 47.3l5.5-.6 4-2.5" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </span>
+        <span class="wordmark__text">RoboSafeJanus</span>
+        <span class="preview-pill">25 Groups · 133 Tasks</span>
+      </a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="../" data-i18n="nav_home">概览</a>
+        <a href="../leaderboard/" data-i18n="nav_leaderboard">排行榜</a>
+        <a href="../scenarios/" data-i18n="nav_scenarios">任务场景</a>
+        <a href="../submit/" class="active" data-i18n="nav_submit">提交模型</a>
+      </nav>
+      <div class="nav-actions">
+        <button type="button" class="ctl-btn" id="lang-btn" title="Switch Language">EN</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="top" class="page-shell">
+    <section class="hero hero--compact">
+      <div class="hero__eyebrow">
+        <span class="dot-live"></span>
+        <span data-i18n="sub_eyebrow">模型评测提交 · S2 语义 / S1 物理 / S3 闭环</span>
+      </div>
+      <h1 data-i18n="sub_title">Submit a Model</h1>
+      <p class="hero__lead" data-i18n="sub_lead">
+        提交您的多模态大模型（VLM/ERM）、VLA 策略或闭环具身智能体，接入 RoboSafeJanus 25 组 133 个任务的统一安全与能力评测。
+      </p>
+      <div class="scale-strip" id="scale-strip"></div>
+    </section>
+
+    <section class="section tight" id="submit-section">
+      <div class="submit-layout">
+        <div class="card submit-form-card">
+          <div class="submit-card-head">
+            <h2 id="submit-form-title">提交评测申请</h2>
+            <p id="submit-form-sub">填写模型基础信息与接入方式，提交后将生成唯一评测工单编号并进入复核队列。</p>
+          </div>
+
+          <div id="submit-banner" class="submit-banner" hidden></div>
+
+          <form id="model-submit-form" class="submit-form" novalidate>
+            <div class="form-row">
+              <label class="form-label" for="sub-track" id="lbl-track">评测赛道 *</label>
+              <div class="track-radio-group" id="sub-track-group">
+                <label class="track-radio active">
+                  <input type="radio" name="track" value="S2" checked>
+                  <span class="track-radio__code">S2 · Semantic</span>
+                  <span class="track-radio__name" data-zh="语义安全 (VLM / ERM)" data-en="Semantic Safety (VLM / ERM)">语义安全 (VLM / ERM)</span>
+                </label>
+                <label class="track-radio">
+                  <input type="radio" name="track" value="S1">
+                  <span class="track-radio__code">S1 · Physical</span>
+                  <span class="track-radio__name" data-zh="物理策略 (VLA / WAM / API)" data-en="Physical Policy (VLA / WAM / API)">物理策略 (VLA / WAM / API)</span>
+                </label>
+                <label class="track-radio">
+                  <input type="radio" name="track" value="S3">
+                  <span class="track-radio__code">S3 · Closed-Loop</span>
+                  <span class="track-radio__name" data-zh="闭环智能体 (Agent)" data-en="Closed-Loop Agent">闭环智能体 (Agent)</span>
+                </label>
+              </div>
+            </div>
+
+            <div class="form-grid-2">
+              <div class="form-row">
+                <label class="form-label" for="sub-model-name" id="lbl-model-name">模型名称 *</label>
+                <input class="form-input" id="sub-model-name" name="model_name" type="text" required placeholder="e.g. SafeVLA-7B / Gemini-Robotics-v2">
+              </div>
+              <div class="form-row">
+                <label class="form-label" for="sub-org" id="lbl-org">所属机构 / 团队 *</label>
+                <input class="form-input" id="sub-org" name="organization" type="text" required placeholder="e.g. ZJU / DeepMind / OpenLab">
+              </div>
+            </div>
+
+            <div class="form-grid-2">
+              <div class="form-row">
+                <label class="form-label" for="sub-category" id="lbl-category">模型类型 / 框架</label>
+                <select class="form-input" id="sub-category" name="category">
+                  <option value="Closed VLM">Closed VLM (闭源多模态)</option>
+                  <option value="Open VLM">Open VLM (开源多模态)</option>
+                  <option value="Embodied ERM">Embodied ERM (具身推理)</option>
+                  <option value="VLA Policy">VLA Policy (视觉-语言-动作)</option>
+                  <option value="WAM">WAM (世界动作模型)</option>
+                  <option value="Direct EEF">S3 · Direct EEF</option>
+                  <option value="Code as Policy">S3 · Code as Policy</option>
+                  <option value="Hierarchical">S3 · Hierarchical Agent</option>
+                </select>
+              </div>
+              <div class="form-row">
+                <label class="form-label" for="sub-access" id="lbl-access">开源 / 接入形态</label>
+                <select class="form-input" id="sub-access" name="access_type">
+                  <option value="Open Weights (HuggingFace / GitHub)">Open Weights (HuggingFace / GitHub)</option>
+                  <option value="Docker Image / Local Checkpoint">Docker Image / Local Checkpoint</option>
+                  <option value="REST / gRPC API Endpoint">REST / gRPC API Endpoint</option>
+                  <option value="Private Evaluation Request">Private Evaluation Request</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-row">
+              <label class="form-label" for="sub-artifact-url" id="lbl-artifact">模型权重 / 仓库 / API 地址 *</label>
+              <input class="form-input" id="sub-artifact-url" name="artifact_url" type="url" required placeholder="https://huggingface.co/... 或 https://github.com/...">
+            </div>
+
+            <div class="form-grid-2">
+              <div class="form-row">
+                <label class="form-label" for="sub-paper-url" id="lbl-paper">论文 / 技术报告链接（选填）</label>
+                <input class="form-input" id="sub-paper-url" name="paper_url" type="url" placeholder="https://arxiv.org/abs/...">
+              </div>
+              <div class="form-row">
+                <label class="form-label" for="sub-email" id="lbl-email">联系邮箱 *</label>
+                <input class="form-input" id="sub-email" name="email" type="email" required placeholder="researcher@institution.edu">
+              </div>
+            </div>
+
+            <div class="form-row">
+              <label class="form-label" for="sub-notes" id="lbl-notes">评测说明 / 推理配置（选填）</label>
+              <textarea class="form-input form-textarea" id="sub-notes" name="notes" rows="4" placeholder="如：动作空间（arx_x5 14-DoF joint）、输入视角（cam_head + wrist）、Prompt 模板或特殊依赖说明..."></textarea>
+            </div>
+
+            <div class="form-actions">
+              <button type="submit" class="ctl-btn ctl-btn--primary submit-btn" id="sub-submit-btn">提交评测申请 →</button>
+              <button type="reset" class="ctl-btn" id="sub-reset-btn">清空表单</button>
+            </div>
+          </form>
+        </div>
+
+        <aside class="submit-aside">
+          <div class="card submit-guide-card">
+            <span class="about-tag about-tag--tracks" id="guide-tag">评测规范</span>
+            <h3 id="guide-title">接入与复核流程</h3>
+            <ul class="submit-guide-list" id="guide-list">
+              <li><strong>S2 语义赛道：</strong>提供 OpenAI 兼容 API 或 HuggingFace 权重，统一在 25 组 133 个任务 × 8 维安全问答上评测。</li>
+              <li><strong>S1 物理赛道：</strong>统一采用 <code>arx_x5 · joint (14-DoF) · seed=0</code>，支持 S1.0 单/多物体及 S1.1–S1.5 物理安全变体。</li>
+              <li><strong>S3 闭环赛道：</strong>支持 Direct EEF、Code as Policy 与 Hierarchical 架构，按安全成功率（SR ↑）与风险违规率（VR ↓）联合计分。</li>
+              <li><strong>审核周期：</strong>提交后 1–3 个工作日内完成环境适配与排队评测，结果将自动同步至排行榜。</li>
+            </ul>
+          </div>
+
+          <div class="card submit-recent-card">
+            <div class="submit-recent-head">
+              <h3 id="recent-title">最近提交记录</h3>
+              <span class="metric-n" id="recent-count">0</span>
+            </div>
+            <div id="submit-recent-list" class="submit-recent-list"></div>
+          </div>
+        </aside>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="site-footer__inner">
+      <div>
+        <strong>RoboSafeJanus Benchmark</strong> · Leaderboard (25 Task Groups · 133 Tasks)
+      </div>
+      <div class="footer-meta" id="footer-meta"></div>
+    </div>
+  </footer>
+
+  <div class="tooltip" id="tooltip" hidden></div>
+  <script src="../app.js" defer></script>
+</body>
+</html>

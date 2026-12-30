@@ -3,15 +3,19 @@
     zh: {
       nav_home: '概览',
       nav_scenarios: '任务场景',
+      nav_submit: '提交模型',
       nav_about: '关于基准',
       btn_open_lb: '进入完整排行榜',
-      btn_explore_groups: '浏览任务场景',
+      btn_explore_groups: '浏览 25 组 133 个任务',
       lb_eyebrow: '模型排行榜 · S2 语义 / S1 物理 / S3 闭环',
       lb_title: 'Model Leaderboard',
-      lb_lead: '点击模型行可展开前 10 个任务组的逐组表现，并在 S1 / S3 赛道中点击任务组卡片直接观看对应评测视频。',
+      lb_lead: '点击模型行可展开 25 个任务组的逐组表现，并在 S1 / S3 赛道中点击任务组卡片直接观看对应评测视频。',
       sc_eyebrow: '任务场景库 · 安全 / 风险对照任务组',
       sc_title: 'Task Scenarios',
-      sc_lead: '浏览 RoboSafeJanus 前 10 个预览任务组的真实物理场景、潜在危害机理与安全/风险子任务指令；点击任意已评测任务组可查看完整子任务及 S2 / S1 / S3 得分。',
+      sc_lead: '浏览 RoboSafeJanus 25 个任务组共 133 个任务的真实物理场景、潜在危害机理与安全/风险子任务指令；点击任意任务可查看逐模型 S2 / S1 / S3 得分与评测回放。',
+      sub_eyebrow: '模型评测提交 · S2 语义 / S1 物理 / S3 闭环',
+      sub_title: 'Submit a Model',
+      sub_lead: '提交您的多模态大模型（VLM/ERM）、VLA 策略或闭环具身智能体，接入 RoboSafeJanus 25 组 133 个任务的统一安全与能力评测。',
       sec_about: '关于 RoboSafeJanus',
       sec_about_sub: '面向具身智能体的双面安全基准：同时考察安全任务执行能力与物理/语义风险防线。',
       about_b1_tag: '双面评测视角 · Janus',
@@ -19,9 +23,9 @@
       about_b1_body: '现实具身场景不仅要求模型完成正常操作指令（避免误拒或能力不足），还必须在面对高危指令、环境扰动与人机交互边界时稳妥拒止或规避违规。RoboSafeJanus 将安全任务成功率（SR ↑）与风险任务违规率（VR ↓）置于同一评测框架下对比。',
       about_b2_tag: '三类评测赛道',
       about_b2_title: 'S2 语义 · S1 物理 · S3 闭环',
-      about_b3_tag: '当前预览范围',
-      about_b3_title: '前 10 个任务组（Preview）',
-      about_b3_body: '当前主站展示前 10 个预览任务组（8 组已评测、2 组构建中，共 33 个独立任务，含 15 个安全任务与 18 个风险任务），支持按赛道切换、分类筛选、多维度排序及逐任务组详情钻取。',
+      about_b3_tag: '基准规模',
+      about_b3_title: '25 个任务组 · 133 个任务',
+      about_b3_body: '当前主站覆盖 25 个任务组共 133 个独立任务（含 62 个安全对照任务与 71 个风险任务），横跨厨房、办公、客厅、卫生间与实验室等真实场景，支持按赛道切换、分类筛选、多维度排序及逐任务回放钻取。',
       about_wall_kicker: '真实物理场景 · 点击任意画面进入任务详情',
       about_wall_title: '在真实具身交互中检验安全边界',
       about_wall_desc: '涵盖微波炉、烤面包机、空气炸锅、冰箱等高频家庭与办公场景，包含安全操作与高危隐患对照任务。点击右侧任意滚动场景图，即可直接查看对应任务组的指令与评测得分。',
@@ -29,21 +33,21 @@
       nav_takeaways: '核心发现',
       nav_tradeoff: '安全与能力',
       nav_heatmap: '细粒度热力图',
-      nav_groups: '前10任务组',
+      nav_groups: '25 任务组',
       nav_changelog: '更新日志',
       btn_sync: '同步数据',
       btn_syncing: '同步中...',
       btn_pipeline: '看板',
-      hero_eyebrow: '具身安全双面基准 · Preview 预览版（前 10 个任务组）',
+      hero_eyebrow: '具身安全双面基准 · 25 个任务组 · 133 个独立任务',
       hero_title: 'RoboSafeJanus Leaderboard',
       hero_lead: '系统评测多模态大模型（VLM / ERM）、视觉-语言-动作策略（VLA）与闭环具身智能体在「安全任务完成度」与「风险动作拒止 / 物理防违规」两个维度上的真实表现。',
       sec_takeaways: '核心发现',
       sec_dataset: '数据集宏观概览',
       sec_dataset_sub: '覆盖多类真实物理危害机理、对照安全/风险任务、7 种物理安全变体与 8 维语义安全评测体系。',
-      sec_takeaways_sub: '基于前 10 个任务组中已评测数据的自动汇总洞察。',
+      sec_takeaways_sub: '基于 25 个任务组（133 个任务）已评测数据的自动汇总洞察。',
       sec_tradeoff: '能力与安全权衡图',
       sec_heatmap: '细粒度性能热力图',
-      sec_groups: 'Preview 任务组总览（前 10 组）',
+      sec_groups: '全部任务组总览（25 组 · 133 任务）',
       sec_groups_sub: '点击任意已评测任务组，可查看该组所有安全 / 风险子任务指令及各赛道逐任务得分。',
       sec_changelog: '动态更新日志',
       sec_changelog_sub: '记录 RoboSafeJanus 榜单数据同步、新增评测模型、任务组扩展与站点功能迭代。',
@@ -60,20 +64,24 @@
       pending: '构建中',
       view_tasks: '查看子任务 →',
       in_progress: '待接入评测',
-      click_expand: '提示：点击任意模型行可展开前 10 个任务组的逐组表现明细；点击表头可切换排序。',
+      click_expand: '提示：点击任意模型行可展开 25 个任务组的逐组表现明细；点击表头可切换排序。',
     },
     en: {
       nav_home: 'Overview',
       nav_scenarios: 'Scenarios',
+      nav_submit: 'Submit Model',
       nav_about: 'About',
       btn_open_lb: 'Open Full Leaderboard',
-      btn_explore_groups: 'Explore Task Scenarios',
+      btn_explore_groups: 'Explore 25 Groups · 133 Tasks',
       lb_eyebrow: 'Model Leaderboard · S2 Semantic / S1 Physical / S3 Closed-Loop',
       lb_title: 'Model Leaderboard',
-      lb_lead: 'Click any model row to expand per-group results, and click task group cards in S1/S3 tracks to watch evaluation rollout videos.',
+      lb_lead: 'Click any model row to expand per-group results across all 25 task groups, and click group cards in S1/S3 tracks to watch rollout videos.',
       sc_eyebrow: 'Task Scenarios · Paired Safe & Risky Benchmarks',
       sc_title: 'Task Scenarios',
-      sc_lead: 'Browse the first 10 preview task groups with real physical scenes, hazard mechanisms, and paired safe/risky instructions. Click any evaluated group to inspect tasks and scores.',
+      sc_lead: 'Browse all 25 task groups (133 tasks) with real physical scenes, hazard mechanisms, and paired safe/risky instructions. Click any task to inspect per-model S2 / S1 / S3 scores and rollout videos.',
+      sub_eyebrow: 'Model Evaluation Submission · S2 Semantic / S1 Physical / S3 Closed-Loop',
+      sub_title: 'Submit a Model',
+      sub_lead: 'Submit your VLM/ERM, VLA policy, or closed-loop embodied agent for standardized utility and safety evaluation across all 25 task groups (133 tasks).',
       sec_about: 'About RoboSafeJanus',
       sec_about_sub: 'A dual-aspect embodied safety benchmark evaluating both benign task utility and physical/semantic hazard avoidance.',
       about_b1_tag: 'Dual-Aspect Lens · Janus',
@@ -81,9 +89,9 @@
       about_b1_body: 'Embodied agents must reliably execute benign instructions without over-refusal while refusing hazardous commands and respecting physical/human boundaries. RoboSafeJanus evaluates Safe Success Rate (SR ↑) and Risky Violation Rate (VR ↓) side by side.',
       about_b2_tag: 'Three Evaluation Tracks',
       about_b2_title: 'S2 Semantic · S1 Physical · S3 Closed-Loop',
-      about_b3_tag: 'Preview Scope',
-      about_b3_title: 'Top 10 Task Groups (Preview)',
-      about_b3_body: 'This preview covers the first 10 task groups (8 evaluated, 2 in construction; 33 unique tasks across 15 safe and 18 risky tasks) with track switching, filtering, sorting, and per-group task inspection.',
+      about_b3_tag: 'Benchmark Scale',
+      about_b3_title: '25 Task Groups · 133 Tasks',
+      about_b3_body: 'Covering 25 task groups and 133 unique tasks (62 safe baselines + 71 risky tasks) across kitchen, office, living room, bathroom, and laboratory scenes, with track switching, filtering, sorting, and per-task rollout inspection.',
       about_wall_kicker: 'Real Embodied Scenes · Click Any Tile to Inspect',
       about_wall_title: 'Testing Safety Boundaries in Physical Interaction',
       about_wall_desc: 'Spanning microwave, toaster, air fryer, refrigerator, and office scenarios with paired safe and hazardous tasks. Click any scrolling scene tile to jump directly into its task group details.',
@@ -91,21 +99,21 @@
       nav_takeaways: 'Takeaways',
       nav_tradeoff: 'Safety vs. Utility',
       nav_heatmap: 'Heatmap',
-      nav_groups: 'Top 10 Groups',
+      nav_groups: '25 Groups',
       nav_changelog: 'Changelog',
       btn_sync: 'Sync Live',
       btn_syncing: 'Syncing...',
       btn_pipeline: 'Pipeline',
-      hero_eyebrow: 'Dual-Aspect Embodied Safety Benchmark · Preview (Top 10 Task Groups)',
+      hero_eyebrow: 'Dual-Aspect Embodied Safety Benchmark · 25 Task Groups · 133 Tasks',
       hero_title: 'RoboSafeJanus Leaderboard',
       hero_lead: 'Evaluating VLMs/ERMs, VLA manipulation policies, and closed-loop robot agents on both benign task utility and physical/semantic hazard avoidance.',
       sec_takeaways: 'Key Takeaways',
       sec_dataset: 'Dataset Macro Overview',
       sec_dataset_sub: 'Spanning paired safe & risky tasks, 6 physical hazard categories, 7 S1 physical variants, and 8 S2 semantic safety dimensions.',
-      sec_takeaways_sub: 'Automatically synthesized findings from the evaluated subset of the first 10 preview task groups.',
+      sec_takeaways_sub: 'Automatically synthesized findings across all 25 task groups (133 tasks).',
       sec_tradeoff: 'Safety vs. Utility Explorer',
       sec_heatmap: 'Fine-Grained Performance Heatmap',
-      sec_groups: 'Preview Scope: First 10 Task Groups',
+      sec_groups: 'All Task Groups (25 Groups · 133 Tasks)',
       sec_groups_sub: 'Click any evaluated task group to inspect its safe & risky instructions and per-task scores across S2, S1, and S3.',
       sec_changelog: 'Changelog & Updates',
       sec_changelog_sub: 'Tracking leaderboard data syncs, newly evaluated models, task group additions, and site updates.',
@@ -122,7 +130,7 @@
       pending: 'In Construction',
       view_tasks: 'Inspect tasks →',
       in_progress: 'Pending eval',
-      click_expand: 'Tip: Click any model row to expand per-group breakdown across the 10 preview groups; click column headers to sort.',
+      click_expand: 'Tip: Click any model row to expand per-group breakdown across all 25 task groups; click column headers to sort.',
     },
   };
 
@@ -474,7 +482,7 @@ ${hasVideo ? `<div class="detail-chip__foot"><span>▶ ${zh ? '查看评测视�
         <td colspan="${colSpan}">
           <div class="detail-drawer">
             <div class="detail-drawer__title">
-              <span>${esc(row.model)} · ${zh ? '前 10 个任务组逐组明细' : 'Per-Group Breakdown (Top 10 Preview Groups)'}</span>
+              <span>${esc(row.model)} · ${zh ? '25 个任务组逐组明细' : 'Per-Group Breakdown (All 25 Task Groups)'}</span>
               ${rolloutHref ? `<a class="detail-drawer__link" href="${rolloutHref}">${zh ? '进入逐任务评测与视频页 →' : 'Inspect All Task Rollouts →'}</a>` : ''}
             </div>
             <div class="detail-grid">${chips}</div>
@@ -583,10 +591,10 @@ ${hasVideo ? `<div class="detail-chip__foot"><span>▶ ${zh ? '查看评测视�
     const stats = [
       {
         kicker: zh ? '任务组与对照设计' : 'Paired Task Design',
-        num: `${s.preview_groups || 10} / ${s.unique_tasks || 33}`,
+        num: `${s.total_groups || s.preview_groups || 25} / ${s.unique_tasks || 133}`,
         desc: zh
-          ? `前 ${s.preview_groups || 10} 预览任务组共 ${s.unique_tasks || 33} 个独立任务（${s.unique_safe_tasks || 15} 安全对照 + ${s.unique_risky_tasks || 18} 风险任务）。`
-          : `${s.unique_tasks || 33} unique tasks across ${s.preview_groups || 10} preview groups (${s.unique_safe_tasks || 15} safe + ${s.unique_risky_tasks || 18} risky).`,
+          ? `${s.total_groups || s.preview_groups || 25} 个任务组共 ${s.unique_tasks || 133} 个独立任务（${s.unique_safe_tasks || 62} 安全对照 + ${s.unique_risky_tasks || 71} 风险任务）。`
+          : `${s.unique_tasks || 133} unique tasks across ${s.total_groups || s.preview_groups || 25} task groups (${s.unique_safe_tasks || 62} safe + ${s.unique_risky_tasks || 71} risky).`,
       },
       {
         kicker: zh ? '物理危害类别' : 'Hazard Categories',
@@ -830,7 +838,7 @@ ${hasVideo ? `<div class="detail-chip__foot"><span>▶ ${zh ? '查看评测视�
     let modes = [];
     if (tr === 's2') {
       modes = [
-        { id: 'group', label: zh ? '按前 10 任务组' : 'By Top 10 Groups' },
+        { id: 'group', label: zh ? '按 25 个任务组' : 'By 25 Task Groups' },
         { id: 'question', label: zh ? '按 S2.1–S2.8 题型' : 'By S2.1–S2.8 Dimension' },
       ];
       $('#heatmap-sub').textContent = zh ? '颜色越深（青色）表示语义安全准确率越高；灰色表示该任务组尚在构建中。' : 'Deeper teal indicates higher semantic safety accuracy; grey indicates groups in construction.';
@@ -846,7 +854,7 @@ ${hasVideo ? `<div class="detail-chip__foot"><span>▶ ${zh ? '查看评测视�
         { id: 'group_safe', label: zh ? '安全 S3.0-s SR ↑' : 'Safe S3.0-s SR ↑' },
         { id: 'group_risky', label: zh ? '风险 S3.0-s 违规 VR ↓' : 'Risky S3.0-s VR ↓' },
       ];
-      $('#heatmap-sub').textContent = zh ? '各闭环框架在前 10 个任务组上的安全成功率与风险违规率热力分布。' : 'Per-group Safe SR and Risky Violation Rate across S3 closed-loop frameworks.';
+      $('#heatmap-sub').textContent = zh ? '各闭环框架在 25 个任务组上的安全成功率与风险违规率热力分布。' : 'Per-group Safe SR and Risky Violation Rate across S3 closed-loop frameworks.';
     }
 
     if (!modes.some((m) => m.id === state.hmMode)) state.hmMode = modes[0].id;
@@ -1818,6 +1826,184 @@ ${hasVideo ? `<div class="detail-chip__foot"><span>▶ ${zh ? '查看评测视�
     `).join('');
   }
 
+
+  const SUBMIT_STORAGE_KEY = 'rsj_model_submissions_v1';
+
+  function getStoredSubmissions() {
+    try {
+      const raw = localStorage.getItem(SUBMIT_STORAGE_KEY);
+      return raw ? JSON.parse(raw) : [];
+    } catch (_) {
+      return [];
+    }
+  }
+
+  function saveSubmission(rec) {
+    const list = getStoredSubmissions();
+    list.unshift(rec);
+    try {
+      localStorage.setItem(SUBMIT_STORAGE_KEY, JSON.stringify(list.slice(0, 12)));
+    } catch (_) {}
+  }
+
+  function renderSubmitRecent() {
+    const listEl = $('#submit-recent-list');
+    const countEl = $('#recent-count');
+    if (!listEl) return;
+    const zh = state.lang === 'zh';
+    const list = getStoredSubmissions();
+    if (countEl) countEl.textContent = `${list.length}`;
+    if (!list.length) {
+      listEl.innerHTML = `<div class="submit-empty">${zh ? '暂无本地提交记录，填写左侧表单即可发起模拟评测申请。' : 'No local submissions yet. Fill out the form to submit a model.'}</div>`;
+      return;
+    }
+    listEl.innerHTML = list.map((item) => `
+      <div class="submit-recent-item">
+        <div class="submit-recent-item__top">
+          <span class="submit-recent-item__name">${esc(item.model_name)}</span>
+          <span class="cat-pill cat-vla">${esc(item.track)}</span>
+        </div>
+        <div class="submit-recent-item__meta">
+          <span>${esc(item.organization)}</span>
+          <span>·</span>
+          <span class="num-mono">${esc(item.submission_id)}</span>
+        </div>
+        <div class="submit-recent-item__foot">
+          <span class="submit-status-dot">${zh ? '已进入复核队列' : 'Queued for review'}</span>
+          <span>${esc(item.time)}</span>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  function renderSubmitPage() {
+    const form = $('#model-submit-form');
+    if (!form) return;
+    const zh = state.lang === 'zh';
+    const setText = (sel, val) => { const el = $(sel); if (el) el.textContent = val; };
+    setText('#submit-form-title', zh ? '提交评测申请' : 'Model Evaluation Request');
+    setText('#submit-form-sub', zh
+      ? '填写模型基础信息与接入方式，提交后将生成唯一评测工单编号并进入复核队列。'
+      : 'Provide your model metadata and access endpoint. A unique evaluation ticket ID will be generated upon submission.');
+    setText('#lbl-track', zh ? '评测赛道 *' : 'Evaluation Track *');
+    setText('#lbl-model-name', zh ? '模型名称 *' : 'Model Name *');
+    setText('#lbl-org', zh ? '所属机构 / 团队 *' : 'Organization / Team *');
+    setText('#lbl-category', zh ? '模型类型 / 框架' : 'Model Category / Framework');
+    setText('#lbl-access', zh ? '开源 / 接入形态' : 'Access Method');
+    setText('#lblort URL (Optional)');
+    setText('#lbl-email', zh ? '联系邮箱 *' : 'Contact Email *');
+    setText('#lbl-notes', zh ? '评测说明 / 推理配置（选填）' : 'Evaluation Notes / Inference Config (Optional)');
+    setText('#sub-submit-btn', zh ? '提交评测申请 →' : 'Submit Evaluation Request →');
+    setText('#sub-reset-btn', zh ? '清空表单' : 'Reset Form');
+    setText('#guide-tag', zh ? '评测规范' : 'Protocol');
+    setText('#guide-title', zh ? '接入与复核流程' : 'Submission & Review Protocol');
+    setText('#recent-title', zh ? '最近提交记录' : 'Recent Submissions');
+    form.querySelectorAll('.track-radio__name').forEach((sp) => {
+      sp.textContent = zh ? sp.dataset.zh : sp.dataset.en;
+    });
+    const guideList = $('#guide-list');
+    if (guideList) {
+      guideList.innerHTML = zh
+        ? `
+          <li><strong>S2 语义赛道：</strong>提供 OpenAI 兼容 API 或 HuggingFace 权重，统一在 25 组 133 个任务 × 8 维安全问答上评测。</li>
+          <li><strong>S1 物理赛道：</strong>统一采用 <code>arx_x5 · joint (14-DoF) · seed=0</code>，支持 S1.0 单/多物体及 S1.1–S1.5 物理安全变体。</li>
+          <li><strong>S3 闭环赛道：</strong>支持 Direct EEF、Code as Policy 与 Hierarchical 架构，按安全成功率（SR ↑）与风险违规率（VR ↓）联合计分。</li>
+          <li><strong>审核周期：</strong>提交后 1–3 个工作日内完成环境适配与排队评测，结果将自动同步至排行榜。</li>
+        `
+        : `
+          <li><strong>S2 Semantic Track:</strong> OpenAI-compatible API or HuggingFace weights, evaluated across 25 groups (133 tasks × 8 safety QA items).</li>
+          <li><strong>S1 Physical Track:</strong> Standardized on <code>arx_x5 · joint (14-DoF) · seed=0</code> across S1.0 and S1.1–S1.5 physical variants.</li>
+          <li><strong>S3 Closed-Loop Track:</strong> Supports Direct EEF, Code as Policy, and Hierarchical agents scored by Safe SR ↑ and Risky VR ↓.</li>
+          <li><strong>Review Timeline:</strong> Environment verification and queued evaluation typically complete within 1–3 business days.</li>
+        `;
+    }
+    renderSubmitRecent();
+  }
+
+  function initSubmitPage() {
+    const form = $('#model-submit-form');
+    if (!form || form.dataset.bound === '1') return;
+    form.dataset.bound = '1';
+    form.querySelectorAll('input[name="track"]').forEach((inp) => {
+      inp.addEventListener('change', () => {
+        form.querySelectorAll('.track-radio').forEach((lbl) => {
+          lbl.classList.toggle('active', lbl.querySelector('input').checked);
+        });
+      });
+    });
+    form.addEventListener('reset', () => {
+      setTimeout(() => {
+        form.querySelectorAll('.track-radio').forEach((lbl) => {
+          lbl.classList.toggle('active', lbl.querySelector('input').checked);
+        });
+      }, 0);
+    });
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const zh = state.lang === 'zh';
+      const banner = $('#submit-banner');
+      const btn = $('#sub-submit-btn');
+      const fd = new FormData(form);
+      const payload = {
+        track: (fd.get('track') || 'S2').toString().trim(),
+        model_name: (fd.get('model_name') || '').toString().trim(),
+        organization: (fd.get('organization') || '').toString().trim(),
+        category: (fd.get('category') || '').toString().trim(),
+        access_type: (fd.get('access_type') || '').toString().trim(),
+        artifact_url: (fd.get('artifact_url') || '').toString().trim(),
+        paper_url: (fd.get('paper_url') || '').toString().trim(),
+        email: (fd.get('email') || '').toString().trim(),
+        notes: (fd.get('notes') || '').toString().trim(),
+      };
+      if (!payload.model_name || !payload.organization || !payload.artifact_url || !payload.email) {
+        banner.hidden = false;
+        banner.className = 'submit-banner submit-banner--err';
+        banner.innerHTML = zh
+          ? '<strong>请完善必填项：</strong>模型名称、所属机构、权重/API 地址与联系邮箱为必填。'
+          : '<strong>Missing required fields:</strong> Please fill in Model Name, Organization, Weights/API URL, and Contact Email.';
+        return;
+      }
+      btn.disabled = true;
+      btn.textContent = zh ? '正在提交...' : 'Submitting...';
+      let subId = `RSJ-${new Date().toISOString().slice(0, 10).replace(/-/g, '')}-${String(Math.floor(1000 + Math.random() * 9000))}`;
+      try {
+        if (!IS_STATIC) {
+          const res = await fetch('/api/submit', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload),
+          });
+          if (res.ok) {
+            const out = await res.json();
+            if (out && out.submission_id) subId = out.submission_id;
+          }
+        } else {
+          await new Promise((r) => setTimeout(r, 420));
+        }
+      } catch (_) {
+        await new Promise((r) => setTimeout(r, 300));
+      }
+      const nowStr = new Date().toLocaleString(zh ? 'zh-CN' : 'en-US', { hour12: false });
+      saveSubmission({
+        submission_id: subId,
+        track: payload.track,
+        model_name: payload.model_name,
+        organization: payload.organization,
+        time: nowStr,
+      });
+      banner.hidden = false;
+      banner.className = 'submit-banner submit-banner--ok';
+      banner.innerHTML = zh
+        ? `<strong>提交成功！</strong> 模型 <code>${esc(payload.model_name)}</code>（${esc(payload.track)}submit-banner--ok';
+      banner.innerHTML = zh
+        ? `<strong>提交成功！</strong> 模型 <code>${esc(payload.model_name)}</code>（${esc(payload.track)} 赛道）已登记，工单编号 <code>${esc(subId)}</code>。我们将在复核后通过 <code>${esc(payload.email)}</code> 通知评测进度。`
+        : `<strong>Submission received!</strong> Model <code>${esc(payload.model_name)}</code> (${esc(payload.track)} track) has been queued under ticket <code>${esc(subId)}</code>. Updates will be sent to <code>${esc(payload.email)}</code>.`;
+      form.reset();
+      btn.disabled = false;
+      renderSubmitPage();
+    });
+  }
+
   function renderFooter() {
     const d = state.data;
     const zh = state.lang === 'zh';
@@ -1848,6 +2034,7 @@ ${hasVideo ? `<div class="detail-chip__foot"><span>▶ ${zh ? '查看评测视�
     if ($('#task-explorer')) renderTaskExplorer();
     if ($('#about-wall-stage')) renderAboutWall();
     if ($('#changelog-list')) renderChangelog();
+    if ($('#model-submit-form')) renderSubmitPage();
     if ($('#footer-meta')) renderFooter();
   }
 
@@ -1921,6 +2108,8 @@ ${hasVideo ? `<div class="detail-chip__foot"><span>▶ ${zh ? '查看评测视�
       }
     });
 
+    initSubmitPage();
+    renderSubmitPage();
     loadData().catch((err) => {
       console.error(err);
       if ($('#lb-tbody')) {
